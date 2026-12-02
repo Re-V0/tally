@@ -1,0 +1,346 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TS version="2.1" language="pl_PL">
+<context>
+    <name>Engine</name>
+    <message>
+        <source>Cannot open TALLY's database %1: %2</source>
+        <translation>Nie można otworzyć bazy TALLY %1: %2</translation>
+    </message>
+    <message>
+        <source>The CLIP model is missing.</source>
+        <translation>Brakuje modelu CLIP.</translation>
+    </message>
+    <message>
+        <source>Cannot load the CLIP model %1: %2</source>
+        <translation>Nie można wczytać modelu CLIP %1: %2</translation>
+    </message>
+    <message>
+        <source>Looking through %1</source>
+        <translation>Przeglądam %1</translation>
+    </message>
+    <message>
+        <source>Learning from the library</source>
+        <translation>Uczę się z biblioteki</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Zatrzymano.</translation>
+    </message>
+    <message>
+        <source>Measuring the guesses</source>
+        <translation>Sprawdzam trafność</translation>
+    </message>
+    <message>
+        <source>Reading the pictures</source>
+        <translation>Czytam obrazki</translation>
+    </message>
+    <message>
+        <source>Cannot read this picture.</source>
+        <translation>Nie można odczytać tego obrazka.</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <source>Stopped.</source>
+        <translation>Zatrzymano.</translation>
+    </message>
+    <message>
+        <source>Pictures in the folder: %1</source>
+        <translation>Obrazki w folderze: %1</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>Główny</translation>
+    </message>
+    <message>
+        <source>Open folder…</source>
+        <translation>Otwórz folder…</translation>
+    </message>
+    <message>
+        <source>Learn again</source>
+        <translation>Ucz się od nowa</translation>
+    </message>
+    <message>
+        <source>Read the library again: for pictures added to it or tags changed (F5)</source>
+        <translation>Przeczytaj bibliotekę jeszcze raz: po dodaniu obrazków albo zmianie tagów (F5)</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>Ustawienia…</translation>
+    </message>
+    <message>
+        <source>Tags are shown when at least this share of the similar pictures has them.</source>
+        <translation>Tag jest pokazany, gdy ma go co najmniej taka część podobnych obrazków.</translation>
+    </message>
+    <message>
+        <source>Tags this sure are ticked already when you first look at a picture.</source>
+        <translation>Tagi co najmniej tak pewne są zaznaczone od razu, gdy pierwszy raz otwierasz obrazek.</translation>
+    </message>
+    <message>
+        <source>Write tags files…</source>
+        <translation>Zapisz pliki z tagami…</translation>
+    </message>
+    <message>
+        <source>Write the accepted tags of the reviewed pictures next to them, for B.LAIR_QT's import (Ctrl+S)</source>
+        <translation>Zapisz przyjęte tagi przejrzanych obrazków obok nich, dla importu w B.LAIR_QT (Ctrl+S)</translation>
+    </message>
+    <message>
+        <source>Show from %1%</source>
+        <translation>Pokaż od %1%</translation>
+    </message>
+    <message>
+        <source>Tick from %1%</source>
+        <translation>Zaznacz od %1%</translation>
+    </message>
+    <message>
+        <source>Accept the ticked tags of the selected pictures</source>
+        <translation>Przyjmij zaznaczone tagi wybranych obrazków</translation>
+    </message>
+    <message>
+        <source>Marks every selected picture reviewed with the tags that are sure enough (Tick from).</source>
+        <translation>Oznacza każdy wybrany obrazek jako przejrzany, z tagami dość pewnymi („Zaznacz od”).</translation>
+    </message>
+    <message>
+        <source>Tags (ticked ones are written):</source>
+        <translation>Tagi (zapisane zostaną zaznaczone):</translation>
+    </message>
+    <message>
+        <source>Space ticks or unticks. Selecting a tag marks the similar pictures that have it.</source>
+        <translation>Spacja zaznacza i odznacza. Wybrany tag podświetla podobne obrazki, które go mają.</translation>
+    </message>
+    <message>
+        <source>Add a tag (to every selected picture)…</source>
+        <translation>Dodaj tag (do każdego wybranego obrazka)…</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Dodaj</translation>
+    </message>
+    <message>
+        <source>The most similar pictures of your library:</source>
+        <translation>Najbardziej podobne obrazki z Twojej biblioteki:</translation>
+    </message>
+    <message>
+        <source>◀ Previous</source>
+        <translation>◀ Poprzedni</translation>
+    </message>
+    <message>
+        <source>Alt+Left</source>
+        <translation>Alt+←</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Pomiń</translation>
+    </message>
+    <message>
+        <source>Leave this picture without tags (Ctrl+Shift+Enter)</source>
+        <translation>Zostaw ten obrazek bez tagów (Ctrl+Shift+Enter)</translation>
+    </message>
+    <message>
+        <source>Done ▶</source>
+        <translation>Gotowe ▶</translation>
+    </message>
+    <message>
+        <source>Accept the ticked tags and go on (Ctrl+Enter)</source>
+        <translation>Przyjmij zaznaczone tagi i przejdź dalej (Ctrl+Enter)</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Zatrzymaj</translation>
+    </message>
+    <message>
+        <source>The CLIP model is missing.</source>
+        <translation>Brakuje modelu CLIP.</translation>
+    </message>
+    <message>
+        <source>CLIP model missing</source>
+        <translation>Brak modelu CLIP</translation>
+    </message>
+    <message>
+        <source>TALLY compares pictures with OpenAI's CLIP, which it cannot find.
+
+Put %1 into:
+%2
+
+and start TALLY again. tools/export_clip_onnx.py makes it from OpenAI's ViT-B-32.pt.</source>
+        <translation>TALLY porównuje obrazki modelem CLIP od OpenAI, którego nie może znaleźć.
+
+Umieść %1 w:
+%2
+
+i uruchom TALLY ponownie. Plik robi tools/export_clip_onnx.py z ViT-B-32.pt od OpenAI.</translation>
+    </message>
+    <message>
+        <source>Nothing to learn from: choose B.LAIR_QT's library or folders in the settings.</source>
+        <translation>Nie ma z czego się uczyć: wybierz w ustawieniach bibliotekę B.LAIR_QT albo foldery.</translation>
+    </message>
+    <message>
+        <source>Learnt from %1 tagged pictures (%2 of B.LAIR_QT, %3 from folders); %4 read now, the rest remembered.</source>
+        <translation>Otagowane obrazki, z których się uczę: %1 (z B.LAIR_QT: %2, z folderów: %3); przeczytane teraz: %4, reszta zapamiętana.</translation>
+    </message>
+    <message>
+        <source>Unreadable: %1.</source>
+        <translation>Nieczytelne: %1.</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's library could not be read: %1</source>
+        <translation>Nie udało się odczytać biblioteki B.LAIR_QT: %1</translation>
+    </message>
+    <message>
+        <source>Nothing to learn from</source>
+        <translation>Nie ma z czego się uczyć</translation>
+    </message>
+    <message>
+        <source>No tagged pictures were found. Check the settings: B.LAIR_QT's library or folders with tags files.</source>
+        <translation>Nie znaleziono otagowanych obrazków. Sprawdź ustawienia: bibliotekę B.LAIR_QT albo foldery z plikami tagów.</translation>
+    </message>
+    <message>
+        <source>Folder with pictures to tag</source>
+        <translation>Folder z obrazkami do otagowania</translation>
+    </message>
+    <message>
+        <source>This picture cannot be read: %1</source>
+        <translation>Nie można odczytać tego obrazka: %1</translation>
+    </message>
+    <message>
+        <source>Still learning from the library…</source>
+        <translation>Wciąż uczę się z biblioteki…</translation>
+    </message>
+    <message>
+        <source>This file is already in B.LAIR_QT's library: importing it will not change its tags there.</source>
+        <translation>Ten plik już jest w bibliotece B.LAIR_QT: import nie zmieni tam jego tagów.</translation>
+    </message>
+    <message>
+        <source>The same file is already in B.LAIR_QT's library (imported from disk): the import will skip it. The tags below are that copy's.</source>
+        <translation>Ten sam plik już jest w bibliotece B.LAIR_QT (zaimportowany z dysku): import go pominie. Tagi niżej są tamtej kopii.</translation>
+    </message>
+    <message>
+        <source>The same file is already in B.LAIR_QT's library, downloaded from %1: importing it adds a second copy. The tags below are that copy's.</source>
+        <translation>Ten sam plik już jest w bibliotece B.LAIR_QT, pobrany z %1: import doda drugą kopię. Tagi niżej są tamtej kopii.</translation>
+    </message>
+    <message>
+        <source>The same file in the library has it.</source>
+        <translation>Ma go ten sam plik w bibliotece.</translation>
+    </message>
+    <message>
+        <source>%1 of the %2 most similar pictures have it.</source>
+        <translation>Ma go %1 z %2 najbardziej podobnych obrazków.</translation>
+    </message>
+    <message>
+        <source>%1   (added)</source>
+        <translation>%1   (dodany)</translation>
+    </message>
+    <message>
+        <source>No tag is sure enough. Lower "Show from" or add tags by hand.</source>
+        <translation>Żaden tag nie jest dość pewny. Obniż „Pokaż od” albo dodaj tagi ręcznie.</translation>
+    </message>
+    <message>
+        <source>Marked reviewed: %1</source>
+        <translation>Oznaczone jako przejrzane: %1</translation>
+    </message>
+    <message>
+        <source>Learning from your library…</source>
+        <translation>Uczę się z Twojej biblioteki…</translation>
+    </message>
+    <message>
+        <source>Too few tagged pictures to measure how good the guesses are.</source>
+        <translation>Za mało otagowanych obrazków, żeby zmierzyć trafność.</translation>
+    </message>
+    <message>
+        <source>Tried on %1 pictures of your library at "Show from" %2%: %3% of the shown tags right, %4% of their tags found, %5 tags per picture.</source>
+        <translation>Sprawdzone na obrazkach z Twojej biblioteki (%1) przy „Pokaż od” %2%: trafne %3% pokazanych tagów, znalezione %4% ich prawdziwych tagów, %5 tagu na obrazek.</translation>
+    </message>
+    <message>
+        <source>%1 pictures · %2 reviewed, not written · %3 written · %4 skipped</source>
+        <translation>Obrazki: %1 · przejrzane, niezapisane: %2 · zapisane: %3 · pominięte: %4</translation>
+    </message>
+    <message>
+        <source>Write tags files</source>
+        <translation>Zapisz pliki z tagami</translation>
+    </message>
+    <message>
+        <source>No reviewed picture with tags waits to be written. Mark pictures done (Done ▶) first.</source>
+        <translation>Żaden przejrzany obrazek z tagami nie czeka na zapis. Najpierw oznacz obrazki jako gotowe (Gotowe ▶).</translation>
+    </message>
+    <message>
+        <source>Write tags files for %1 reviewed pictures?</source>
+        <translation>Zapisać pliki z tagami dla przejrzanych obrazków (%1)?</translation>
+    </message>
+    <message>
+        <source>%1 of them have a tags file already: what is in it stays, the new tags are added.</source>
+        <translation>Część z nich (%1) ma już plik z tagami: to, co w nim jest, zostaje, a nowe tagi są dopisywane.</translation>
+    </message>
+    <message>
+        <source>Tags files written: %1 (new tags: %2).</source>
+        <translation>Zapisane pliki z tagami: %1 (nowe tagi: %2).</translation>
+    </message>
+    <message>
+        <source>Not written:</source>
+        <translation>Niezapisane:</translation>
+    </message>
+    <message>
+        <source>Now in B.LAIR_QT: the Library tab → "Import files…" and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
+        <translation>Teraz w B.LAIR_QT: zakładka Biblioteka → „Importuj pliki...” i wybierz te obrazki (albo upuść folder na bibliotekę). Import wczyta razem z nimi pliki z tagami.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog</name>
+    <message>
+        <source>Settings</source>
+        <translation>Ustawienia</translation>
+    </message>
+    <message>
+        <source>Learn from B.LAIR_QT's library (read only)</source>
+        <translation>Ucz się z biblioteki B.LAIR_QT (tylko odczyt)</translation>
+    </message>
+    <message>
+        <source>library.sqlite3 of B.LAIR_QT</source>
+        <translation>library.sqlite3 z B.LAIR_QT</translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation>Wybierz…</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's library</source>
+        <translation>Biblioteka B.LAIR_QT</translation>
+    </message>
+    <message>
+        <source>SQLite database (*.sqlite3 *.db);;All files (*)</source>
+        <translation>Baza SQLite (*.sqlite3 *.db);;Wszystkie pliki (*)</translation>
+    </message>
+    <message>
+        <source>Also learn from these folders (pictures with B.LAIR_QT tags files):</source>
+        <translation>Ucz się też z tych folderów (obrazki z plikami tagów B.LAIR_QT):</translation>
+    </message>
+    <message>
+        <source>Add folder…</source>
+        <translation>Dodaj folder…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Usuń</translation>
+    </message>
+    <message>
+        <source>Folder to learn from</source>
+        <translation>Folder do nauki</translation>
+    </message>
+    <message>
+        <source>How many of the most similar pictures of the library vote on the tags.</source>
+        <translation>Ile najbardziej podobnych obrazków z biblioteki głosuje nad tagami.</translation>
+    </message>
+    <message>
+        <source>Similar pictures that vote:</source>
+        <translation>Głosujące podobne obrazki:</translation>
+    </message>
+    <message>
+        <source>Never suggest tags matching these patterns (one per line, regular expressions):</source>
+        <translation>Nigdy nie podpowiadaj tagów pasujących do tych wzorców (jeden w wierszu, wyrażenia regularne):</translation>
+    </message>
+    <message>
+        <source>Default patterns</source>
+        <translation>Domyślne wzorce</translation>
+    </message>
+</context>
+</TS>

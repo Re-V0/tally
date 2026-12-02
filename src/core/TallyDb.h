@@ -1,0 +1,57 @@
+// Copyright (c) 2026 re-v0
+// SPDX-License-Identifier: MPL-2.0
+//
+// This Source Code Form is subject to the terms of the Mozilla Public
+// License, v. 2.0. If a copy of the MPL was not distributed with this
+// file, You can obtain one at https://mozilla.org/MPL/2.0/.
+
+#pragma once
+
+#include <QByteArray>
+#include <QHash>
+#include <QString>
+#include <QStringList>
+
+#include <vector>
+
+// TALLY's own database: CLIP vectors of pictures (so a picture is read only
+// once while it does not change) and how far the review of each got.
+// One object per thread: each holds its own connection.
+class TallyDb
+{
+public:
+    explicit TallyDb(const QString &path);
+    ~TallyDb();
+    TallyDb(const TallyDb &) = delete;
+    TallyDb &operator=(const TallyDb &) = delete;
+
+    bool isOpen() const { return m_open; }
+    QString error() const { return m_error; }
+
+    struct Vector {
+        qint64 size = 0;
+        qint64 mtime = 0;            // ms since the epoch
+        QByteArray md5;
+        std::vector<float> values;   // L2-normalised
+    };
+    // Every vector made by this model, by path.
+    QHash<QString, Vector> vectors(const QString &model) const;
+    void putVector(const QString &path, const QString &model, const Vector &vector);
+
+    enum Status { Unseen = 0, Reviewed = 1, Written = 2, Skipped = 3 };
+    struct Review {
+        int status = Unseen;
+        QStringList accepted;
+        QStringList rejected;
+    };
+    QHash<QString, Review> reviews(const QStringList &paths) const;
+    void putReview(const QString &path, const Review &review);
+
+    void begin();
+    void commit();
+
+private:
+    QString m_connection;
+    bool m_open = false;
+    QString m_error;
+};

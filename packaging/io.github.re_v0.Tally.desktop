@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TALLY
+GenericName=Picture tagger
+GenericName[pl]=Tagowanie obrazków
+Comment=Suggests tags for pictures from your own library, for B.LAIR_QT
+Comment[pl]=Podpowiada tagi dla obrazków na podstawie Twojej biblioteki, dla B.LAIR_QT
+Exec=tally
+Icon=io.github.re_v0.Tally
+Terminal=false
+Categories=Graphics;Viewer;Qt;
