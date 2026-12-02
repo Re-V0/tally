@@ -12,6 +12,7 @@
 #include "TagFilter.h"
 #include "TagModel.h"
 #include "TallyDb.h"
+#include "Wd14Labels.h"
 
 #include <QDir>
 #include <QFile>
@@ -299,6 +300,67 @@ private slots:
         QVERIFY(quality.recall > 0.5);
     }
 
+    void wd14LabelsAreRead()
+    {
+        QTemporaryDir dir;
+        const QString csv = dir.filePath(QStringLiteral("tags.csv"));
+        writeFile(csv, "tag_id,name,category,count\n9999999,general,9,1\n470575,1girl,0,5\n"
+                       "1,\"a,b\",0,1\n2,mina_(deadlock),4,9\n");
+        Wd14Labels labels;
+        QString error;
+        QVERIFY2(labels.load(csv, &error), qPrintable(error));
+        QCOMPARE(labels.names, (QStringList{"general", "1girl", "a,b", "mina_(deadlock)"}));
+        QCOMPARE(labels.categories, (QVector<int>{9, 0, 0, 4}));
+        writeFile(csv, "id,tag\n1,x\n");
+        QVERIFY(!labels.load(csv, &error));
+    }
+
+    void wd14TensorIsTheDemos()
+    {
+        // A red picture twice as wide as high, half of it transparent: white
+        // padding above and below, white where it is transparent, BGR, 0-255.
+        QImage image(64, 32, QImage::Format_ARGB32);
+        image.fill(QColor(255, 0, 0));
+        for (int y = 0; y < 32; ++y)
+            for (int x = 32; x < 64; ++x)
+                image.setPixelColor(x, y, QColor(0, 0, 0, 0));
+        const auto t = Preprocess::toWd14(image, 64);
+        QCOMPARE(t.size(), size_t(64 * 64 * 3));
+        auto at = [&](int x, int y, int c) { return t[(size_t(y) * 64 + x) * 3 + c]; };
+        QCOMPARE(at(10, 2, 0), 255.f);    // padding: white
+        QCOMPARE(at(10, 32, 0), 0.f);     // red: B = 0
+        QCOMPARE(at(10, 32, 2), 255.f);   //      R = 255
+        QCOMPARE(at(50, 32, 1), 255.f);   // transparent: white
+        QVERIFY(Preprocess::toWd14(QImage(), 64).empty());
+    }
+
+    void suggestionsMixLibraryAndWd14()
+    {
+        TagModel::Guess library;
+        library.tags = {{QStringLiteral("cat"), 0.6f, {1, 2}, 0.6f, 0}, {QStringLiteral("dog"), 0.4f, {3}, 0.4f, 0}};
+        const QVector<Wd14Tag> wd14{{QStringLiteral("dog"), 0.9f, false},
+                                    {QStringLiteral("hat"), 0.5f, false},
+                                    {QStringLiteral("highres"), 0.99f, false},
+                                    {QStringLiteral("mina_(deadlock)"), 0.8f, true},
+                                    {QStringLiteral("rin"), 0.9f, true}};
+        const auto mixed = TagModel::mix(library, wd14, TagFilter(), 0.85f);
+        QStringList order;
+        for (const auto &s : mixed)
+            order.append(s.tag);
+        // highres is a meta tag; mina is a character below 85%.
+        QCOMPARE(order, (QStringList{"dog", "rin", "cat", "hat"}));
+        QCOMPARE(mixed[0].fromLibrary, 0.4f);
+        QCOMPARE(mixed[0].fromWd14, 0.9f);
+        QCOMPARE(mixed[0].confidence, 0.9f);
+        QCOMPARE(mixed[0].support, (QVector<int>{3}));
+        QCOMPARE(mixed[3].fromLibrary, 0.f);
+
+        // A duplicate keeps the library's tags only; no library: WD14 alone.
+        library.duplicateOf = 1;
+        QCOMPARE(TagModel::mix(library, wd14, TagFilter(), 0.85f).size(), 2);
+        QCOMPARE(TagModel::mix({}, wd14, TagFilter(), 0.5f).size(), 4);
+    }
+
     void cacheKeepsVectorsAndReviews()
     {
         QTemporaryDir dir;
@@ -326,6 +388,16 @@ private slots:
         }
         TallyDb db(path);
         QCOMPARE(db.reviews({QStringLiteral("/x"), QStringLiteral("/y")}).size(), 2);
+        db.putWd14(QStringLiteral("/w"), QStringLiteral("wd"), {1, 2, {{QStringLiteral("a b"), 0.5f, false},
+                                                                      {QStringLiteral("mina_(deadlock)"), 0.25f, true}}});
+        db.putWd14(QStringLiteral("/v"), QStringLiteral("wd"), {3, 4, {}});
+        const auto wd = db.wd14(QStringLiteral("wd"));
+        QCOMPARE(wd.size(), 2);
+        QCOMPARE(wd[QStringLiteral("/w")].tags.size(), 2);
+        QCOMPARE(wd[QStringLiteral("/w")].tags[1].tag, QStringLiteral("mina_(deadlock)"));
+        QVERIFY(wd[QStringLiteral("/w")].tags[1].character);
+        QCOMPARE(wd[QStringLiteral("/w")].tags[0].probability, 0.5f);
+        QVERIFY(wd[QStringLiteral("/v")].tags.isEmpty());
         const auto vectors = db.vectors(QStringLiteral("m"));
         QCOMPARE(vectors.size(), 1);
         QCOMPARE(vectors[QStringLiteral("/p")].values, (std::vector<float>{1.f, 2.f, 3.f}));

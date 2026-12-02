@@ -11,6 +11,7 @@ Point it at a folder, go through the suggestions, accept what fits. The accepted
 ## Features
 
 - Learns from B.LAIR_QT's library (read only) and from any folders with tags files.
+- Optional WD14 add-on: Danbooru's tags for what is in a picture, with no library at all. Its suggestions are mixed with your library's, and TALLY measures both on your pictures.
 - Suggestions with confidence, and the similar pictures each one comes from.
 - Measures how good the guesses are on your own library before you trust them.
 - Tick, untick, add tags by hand with completion from your library's tags; bulk accept for many pictures at once.
@@ -26,7 +27,15 @@ Every picture becomes 512 numbers from OpenAI's CLIP (ViT-B/32), such that simil
 
 So it is as good as your library: tags you use often come out well, rare ones poorly or not at all. Tags about the file rather than the picture (`highres`, `*_commentary`…) are never suggested; the list is in the settings.
 
-C++20/Qt6, ONNX Runtime for CLIP, SQLite for the cache. No external services, no LLMs.
+### WD14
+
+Optional, like CLIP in HOARD. TALLY works without it.
+
+Your library only knows the tags it has; an empty library knows none. The WD14 add-on ([wd-vit-tagger-v3](https://huggingface.co/SmilingWolf/wd-vit-tagger-v3) by SmilingWolf, Apache-2.0) was trained on Danbooru and suggests its tags, about 8,100 for what is drawn and 2,750 characters, for any picture. Both kinds of suggestions are shown together, each with where it comes from. Characters count only from 85% (in the settings), as a name that is nearly right is wrong.
+
+Turned on from the toolbar (WD14 add-on…): a one-time, 379 MB download from Hugging Face, a fixed version checked by its SHA-256. On a CPU it looks at a picture or two a second, once; the result is kept.
+
+C++20/Qt6, ONNX Runtime for CLIP and WD14, SQLite for the cache. No external services, no LLMs.
 
 ## The model
 
@@ -67,12 +76,12 @@ makepkg -si
 ## Data
 
 ```
-~/.local/share/tally/models/   the CLIP model
+~/.local/share/tally/models/   the CLIP model, and WD14's when the add-on is on
 ~/.config/tally/               settings
-~/.cache/tally/                CLIP's numbers for each picture, review progress
+~/.cache/tally/                CLIP's numbers and WD14's tags for each picture, review progress
 ```
 
-TALLY reads B.LAIR_QT's library and never writes to it. On disk it writes only its own files above and, when you ask it to, the tags files next to your pictures. It does not go online.
+TALLY reads B.LAIR_QT's library and never writes to it. On disk it writes only its own files above and, when you ask it to, the tags files next to your pictures. It goes online only to download the WD14 add-on, when you turn it on.
 
 ## Support
 

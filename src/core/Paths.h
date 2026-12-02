@@ -33,6 +33,12 @@ QString clipModel();
 // Where clipModel() looks first, for telling the user where to put it.
 QString clipModelHome();
 
+// The WD14 add-on's files, found like the CLIP model; empty when missing.
+QString wd14Model();
+QString wd14Labels();
+inline constexpr const char *kWd14ModelFile = "wd-vit-tagger-v3.onnx";
+inline constexpr const char *kWd14LabelsFile = "wd-vit-tagger-v3.csv";
+
 inline constexpr const char *kClipModelFile = "clip-vit-b32-visual.onnx";
 
 } // namespace Paths

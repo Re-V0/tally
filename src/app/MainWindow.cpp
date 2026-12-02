@@ -8,6 +8,7 @@
 #include "MainWindow.h"
 
 #include "Appearance.h"
+#include "Download.h"
 #include "Paths.h"
 #include "Preprocess.h"
 #include "SettingsDialog.h"
@@ -68,7 +69,7 @@ QStringList sorted(const QSet<QString> &set)
 QStringList ordered(const ReviewModel::Item &item)
 {
     QStringList out;
-    for (const TagModel::Suggestion &s : item.guess.tags) {
+    for (const TagModel::Suggestion &s : item.tags) {
         if (item.accepted.contains(s.tag))
             out.append(s.tag);
     }
@@ -88,6 +89,7 @@ MainWindow::MainWindow(QWidget *parent)
 {
     m_db = std::make_unique<TallyDb>(Paths::cacheDatabase());
     m_model = new ReviewModel(this);
+    m_model->setCharacterThreshold(QSettings().value(QStringLiteral("wd14/character"), 85).toInt() / 100.f);
     buildUi();
 
     m_thread = new QThread(this);
@@ -98,6 +100,7 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_engine, &Engine::learnt, this, &MainWindow::onLearnt);
     connect(m_engine, &Engine::scanned, this, &MainWindow::onScanned);
     connect(m_engine, &Engine::failed, this, &MainWindow::onFailed);
+    connect(m_engine, &Engine::notice, this, [this](const QString &message) { m_status->setText(message); });
     connect(m_engine, &Engine::scanFinished, this, [this](const QString &, int pictures) {
         setBusy(false);
         m_status->setText(pictures < 0 ? tr("Stopped.") : tr("Pictures in the folder: %1").arg(pictures));
@@ -143,6 +146,7 @@ void MainWindow::buildUi()
     m_learnAction->setShortcut(QKeySequence::Refresh);
     m_learnAction->setToolTip(tr("Read the library again: for pictures added to it or tags changed (F5)"));
     bar->addAction(tr("Settings…"), this, &MainWindow::openSettings);
+    bar->addAction(tr("WD14 add-on…"), this, &MainWindow::editWd14);
 
     // Theme and language: TALLY's own, the system's, or B.LAIR_QT's.
     auto *look = new QToolButton(this);
@@ -383,10 +387,8 @@ void MainWindow::startLearning()
     options.folders = s.value(QStringLiteral("learn/folders")).toStringList();
     options.metaPatterns = s.value(QStringLiteral("learn/metaPatterns"), TagFilter::defaultPatterns()).toStringList();
     options.neighbours = s.value(QStringLiteral("guess/neighbours"), 10).toInt();
-    if ((!options.useBlairqt || options.blairqtDatabase.isEmpty()) && options.folders.isEmpty()) {
-        m_status->setText(tr("Nothing to learn from: choose B.LAIR_QT's library or folders in the settings."));
-        return;
-    }
+    options.wd14 = wd14On();
+    sendWd14ToEngine();
     setBusy(true);
     QMetaObject::invokeMethod(m_engine, [engine = m_engine, options] { engine->learn(options); }, Qt::QueuedConnection);
 }
@@ -397,6 +399,7 @@ void MainWindow::onLearnt(std::shared_ptr<const TagModel> model, const QVector<T
     setBusy(false);
     m_tagModel = std::move(model);
     m_trials = trials;
+    m_wd14Samples = report.wd14Samples;
     m_model->setTagModel(m_tagModel);
 
     QStringList vocabulary;
@@ -413,17 +416,24 @@ void MainWindow::onLearnt(std::shared_ptr<const TagModel> model, const QVector<T
         text += QLatin1Char(' ') + tr("Unreadable: %1.").arg(report.unreadable);
     if (!report.blairqtError.isEmpty())
         text += QLatin1Char(' ') + tr("B.LAIR_QT's library could not be read: %1").arg(report.blairqtError);
+    if (!report.wd14Error.isEmpty())
+        text += QLatin1Char(' ') + report.wd14Error;
     m_status->setText(text);
     updateQuality();
     showCurrent();
 
-    if (report.pictures == 0) {
+    if (report.pictures == 0 && !wd14On()) {
         QMessageBox::information(this, tr("Nothing to learn from"),
-                                 tr("No tagged pictures were found. Check the settings: B.LAIR_QT's library or "
-                                    "folders with tags files."));
-        return;
+                                 tr("No tagged pictures were found in B.LAIR_QT's library or the folders of the "
+                                    "settings.\n\nWithout a library, the WD14 add-on can suggest Danbooru's tags "
+                                    "on its own: WD14 add-on… in the toolbar."));
+    } else if (report.pictures == 0) {
+        m_status->setText(tr("No tagged library yet: the suggestions come from WD14 alone."));
     }
-    if (m_folder.isEmpty()) {
+    if (m_rescanAfterLearning && !m_folder.isEmpty()) {
+        m_rescanAfterLearning = false;
+        openFolder(m_folder);
+    } else if (m_folder.isEmpty()) {
         const QString last = QSettings().value(kLastFolder).toString();
         if (!last.isEmpty() && QFileInfo(last).isDir())
             openFolder(last);
@@ -444,6 +454,7 @@ void MainWindow::onScanned(const QVector<Engine::Scanned> &batch)
         it.md5 = s.md5;
         it.vector = s.vector;
         it.error = s.error;
+        it.wd14 = s.wd14;
         const auto r = reviews.constFind(s.path);
         if (r != reviews.cend()) {
             it.status = r->status;
@@ -493,13 +504,18 @@ void MainWindow::openFolder(const QString &folder)
     m_model->clear();
     showCurrent();
     setBusy(true);
+    sendWd14ToEngine();
     QMetaObject::invokeMethod(m_engine, [engine = m_engine, folder] { engine->scan(folder); }, Qt::QueuedConnection);
 }
 
 void MainWindow::openSettings()
 {
     SettingsDialog dialog(this);
-    if (dialog.exec() == QDialog::Accepted && !m_busy)
+    if (dialog.exec() != QDialog::Accepted)
+        return;
+    m_model->setCharacterThreshold(QSettings().value(QStringLiteral("wd14/character"), 85).toInt() / 100.f);
+    showCurrent();
+    if (!m_busy)
         startLearning();
 }
 
@@ -610,18 +626,28 @@ void MainWindow::fillTags()
         const ReviewModel::Item &it = m_model->item(row);
         QSet<QString> shown;
         const int voters = int(it.guess.neighbours.size());
-        for (const TagModel::Suggestion &s : it.guess.tags) {
+        const auto percent = [](float v) { return int(std::lround(v * 100)); };
+        for (const TagModel::Suggestion &s : it.tags) {
             if (s.confidence < threshold() && !it.accepted.contains(s.tag))
                 continue;
             shown.insert(s.tag);
-            auto *item = new QListWidgetItem(
-                QStringLiteral("%1   %2%").arg(s.tag).arg(int(std::lround(s.confidence * 100))), m_tags);
+            // Where it comes from: the library, WD14 or both.
+            QString text = QStringLiteral("%1   %2%").arg(s.tag).arg(percent(s.confidence));
+            QStringList tips;
+            if (it.guess.duplicateOf >= 0)
+                tips.append(tr("The same file in the library has it."));
+            else if (s.fromLibrary > 0)
+                tips.append(tr("%1 of the %2 most similar pictures have it.").arg(s.support.size()).arg(voters));
+            if (s.fromWd14 > 0) {
+                tips.append(tr("WD14: %1%").arg(percent(s.fromWd14)));
+                text += s.fromLibrary > 0 ? tr("   (library %1% · WD14 %2%)").arg(percent(s.fromLibrary)).arg(percent(s.fromWd14))
+                                          : tr("   WD14");
+            }
+            auto *item = new QListWidgetItem(text, m_tags);
             item->setData(Qt::UserRole, s.tag);
             item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
             item->setCheckState(it.accepted.contains(s.tag) ? Qt::Checked : Qt::Unchecked);
-            item->setToolTip(it.guess.duplicateOf >= 0
-                                 ? tr("The same file in the library has it.")
-                                 : tr("%1 of the %2 most similar pictures have it.").arg(s.support.size()).arg(voters));
+            item->setToolTip(tips.join(QLatin1Char('\n')));
         }
         for (const QString &tag : sorted(it.accepted)) {
             if (shown.contains(tag))
@@ -631,7 +657,7 @@ void MainWindow::fillTags()
             item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
             item->setCheckState(Qt::Checked);
         }
-        if (m_tags->count() == 0 && m_tagModel && it.error.isEmpty()) {
+        if (m_tags->count() == 0 && m_tagModel && it.error.isEmpty() && (m_tagModel->size() > 0 || wd14On())) {
             auto *item = new QListWidgetItem(tr("No tag is sure enough. Lower \"Show from\" or add tags by hand."), m_tags);
             item->setFlags(Qt::NoItemFlags);
         }
@@ -676,7 +702,7 @@ void MainWindow::onTagSelected()
     QSet<int> support;
     if (!selected.isEmpty()) {
         const QString tag = selected.first()->data(Qt::UserRole).toString();
-        for (const TagModel::Suggestion &s : m_model->item(row).guess.tags) {
+        for (const TagModel::Suggestion &s : m_model->item(row).tags) {
             if (s.tag == tag)
                 support = QSet<int>(s.support.begin(), s.support.end());
         }
@@ -788,18 +814,42 @@ void MainWindow::updateQuality()
         m_quality->setText(tr("Learning from your library…"));
         return;
     }
-    if (m_trials.isEmpty()) {
-        m_quality->setText(tr("Too few tagged pictures to measure how good the guesses are."));
-        return;
+    const auto pc = [](double v) { return int(std::lround(v * 100)); };
+    QString text;
+    if (m_tagModel->size() == 0 && wd14On()) {
+        text = tr("No tagged library yet: the suggestions come from WD14 alone, not measured on your pictures.");
+    } else if (m_trials.isEmpty()) {
+        text = tr("Too few tagged pictures to measure how good the guesses are.");
+    } else {
+        const TagModel::Quality q = TagModel::quality(m_trials, threshold());
+        text = tr("Tried on %1 pictures of your library at \"Show from\" %2%: %3% of the shown tags right, "
+                  "%4% of their tags found, %5 tags per picture.")
+                   .arg(q.pictures)
+                   .arg(m_threshold->value())
+                   .arg(pc(q.precision))
+                   .arg(pc(q.recall))
+                   .arg(QLocale().toString(q.perPicture, 'f', 1));
     }
-    const TagModel::Quality q = TagModel::quality(m_trials, threshold());
-    m_quality->setText(tr("Tried on %1 pictures of your library at \"Show from\" %2%: %3% of the shown tags right, "
-                          "%4% of their tags found, %5 tags per picture.")
-                           .arg(q.pictures)
-                           .arg(m_threshold->value())
-                           .arg(int(std::lround(q.precision * 100)))
-                           .arg(int(std::lround(q.recall * 100)))
-                           .arg(QLocale().toString(q.perPicture, 'f', 1)));
+    if (!m_wd14Samples.isEmpty() && wd14On()) {
+        // The same pictures guessed three ways, each without itself.
+        QVector<TagModel::Trial> library, wd14, both;
+        const float characters = m_model->characterThreshold();
+        for (const auto &[i, tags] : m_wd14Samples) {
+            const QSet<QString> truth(m_tagModel->usableTags(i).begin(), m_tagModel->usableTags(i).end());
+            const TagModel::Guess g = m_tagModel->guess(m_tagModel->vector(i), {}, i);
+            library.append({truth, g.tags});
+            wd14.append({truth, TagModel::mix({}, tags, m_tagModel->filter(), characters)});
+            both.append({truth, TagModel::mix(g, tags, m_tagModel->filter(), characters)});
+        }
+        const auto line = [&](const QVector<TagModel::Trial> &t) {
+            const TagModel::Quality q = TagModel::quality(t, threshold());
+            return tr("%1% right, %2% found").arg(pc(q.precision)).arg(pc(q.recall));
+        };
+        text += QLatin1Char('\n') + tr("With WD14, on %1 of those pictures: library alone %2 · WD14 alone %3 · together %4.")
+                                        .arg(m_wd14Samples.size())
+                                        .arg(line(library), line(wd14), line(both));
+    }
+    m_quality->setText(text);
 }
 
 void MainWindow::updateCounts()
@@ -954,4 +1004,138 @@ void MainWindow::addToBlairqt()
                   + tr("Now in B.LAIR_QT: the Library tab → \"Import files...\" and choose them in that folder. "
                        "Pictures inside its folder are indexed where they are, with their tags, not copied.");
     QMessageBox::information(this, tr("Move to B.LAIR_QT's folder"), report);
+}
+
+bool MainWindow::wd14On() const
+{
+    return QSettings().value(QStringLiteral("wd14/on"), false).toBool() && !Paths::wd14Model().isEmpty()
+           && !Paths::wd14Labels().isEmpty();
+}
+
+void MainWindow::sendWd14ToEngine()
+{
+    const QString model = wd14On() ? Paths::wd14Model() : QString();
+    const QString labels = wd14On() ? Paths::wd14Labels() : QString();
+    QMetaObject::invokeMethod(m_engine, [engine = m_engine, model, labels] { engine->setWd14(model, labels); },
+                              Qt::QueuedConnection);
+}
+
+namespace {
+
+// The WD14 add-on's files: SmilingWolf's wd-vit-tagger-v3 at a fixed commit,
+// with the SHA-256 of each (from Hugging Face's own listing, and checked).
+const QString kWd14Base = QStringLiteral(
+    "https://huggingface.co/SmilingWolf/wd-vit-tagger-v3/resolve/7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f/");
+const QByteArray kWd14ModelSha = "35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6";
+const QByteArray kWd14LabelsSha = "298633d94d0031d2081c0893f29c82eab7f0df00b08483ba8f29d1e979441217";
+
+QString wd14Notice()
+{
+    return MainWindow::tr(
+        "<p>The add-on is <b>wd-vit-tagger-v3</b> by SmilingWolf, under the Apache-2.0 licence, trained on "
+        "Danbooru's pictures. It knows Danbooru's tags (about 8,100 for what is drawn and 2,750 characters), "
+        "not your own ones, and drawings rather than photographs. TALLY does not contain it: it downloads it "
+        "(379 MB) from Hugging Face, a fixed version, and checks its SHA-256. It runs only here, on your "
+        "pictures.</p>");
+}
+
+} // namespace
+
+void MainWindow::editWd14()
+{
+    if (m_busy || m_download)
+        return;
+    const bool have = !Paths::wd14Model().isEmpty() && !Paths::wd14Labels().isEmpty();
+    const bool on = wd14On();
+    QMessageBox box(this);
+    box.setWindowTitle(tr("WD14 add-on"));
+    box.setTextFormat(Qt::RichText);
+    box.setText(tr("<p>TALLY learns tags from your library. The WD14 add-on also suggests Danbooru's tags for "
+                   "what it sees in a picture, with no library needed: a start when your library is small or "
+                   "empty, and tags your library has never seen.</p>"
+                   "<p>%1 the model (379 MB)</p><p>The add-on is <b>%2</b>.</p>")
+                    .arg(have ? QStringLiteral("✔") : QStringLiteral("✘"), on ? tr("on") : tr("off")));
+    box.setInformativeText(wd14Notice());
+    QPushButton *turnOn = on ? nullptr : box.addButton(tr("Turn on"), QMessageBox::AcceptRole);
+    QPushButton *turnOff = on ? box.addButton(tr("Turn off"), QMessageBox::DestructiveRole) : nullptr;
+    QPushButton *remove = have ? box.addButton(tr("Remove its files"), QMessageBox::DestructiveRole) : nullptr;
+    box.addButton(QMessageBox::Close);
+    box.exec();
+
+    QSettings s;
+    if (turnOn && box.clickedButton() == turnOn) {
+        if (!have) {
+            downloadWd14();   // turns it on once the files are there
+            return;
+        }
+        s.setValue(QStringLiteral("wd14/on"), true);
+        m_rescanAfterLearning = true;
+        startLearning();
+    } else if (turnOff && box.clickedButton() == turnOff) {
+        s.setValue(QStringLiteral("wd14/on"), false);
+        sendWd14ToEngine();
+        m_model->dropWd14();
+        m_wd14Samples.clear();
+        updateQuality();
+        showCurrent();
+        m_status->setText(tr("The WD14 add-on is off; the suggestions come from your library."));
+    } else if (remove && box.clickedButton() == remove) {
+        if (QMessageBox::question(this, tr("WD14 add-on"),
+                                  tr("Delete the WD14 model from %1? It can be downloaded again.")
+                                      .arg(QDir::toNativeSeparators(QFileInfo(Paths::wd14Model()).absolutePath())))
+            != QMessageBox::Yes)
+            return;
+        QFile::remove(Paths::wd14Model());
+        QFile::remove(Paths::wd14Labels());
+        s.setValue(QStringLiteral("wd14/on"), false);
+        sendWd14ToEngine();
+        m_model->dropWd14();
+        m_wd14Samples.clear();
+        updateQuality();
+        showCurrent();
+        m_status->setText(tr("The WD14 add-on's files are deleted."));
+    }
+}
+
+bool MainWindow::downloadWd14()
+{
+    const QString dir = Paths::clipModelHome();
+    QMessageBox ask(QMessageBox::Question, tr("Download WD14?"),
+                    wd14Notice() + tr("<p>Download 379 MB into %1 now?</p>").arg(QDir::toNativeSeparators(dir)),
+                    QMessageBox::Yes | QMessageBox::No, this);
+    ask.setTextFormat(Qt::RichText);
+    if (ask.exec() != QMessageBox::Yes)
+        return false;
+    auto *download = new Download({{QUrl(kWd14Base + QStringLiteral("model.onnx")),
+                                    dir + QLatin1Char('/') + QString::fromLatin1(Paths::kWd14ModelFile), kWd14ModelSha},
+                                   {QUrl(kWd14Base + QStringLiteral("selected_tags.csv")),
+                                    dir + QLatin1Char('/') + QString::fromLatin1(Paths::kWd14LabelsFile), kWd14LabelsSha}},
+                                  this);
+    m_download = download;
+    setBusy(true);
+    disconnect(m_stop, nullptr, this, nullptr);
+    connect(m_stop, &QPushButton::clicked, download, &Download::cancel);
+    connect(download, &Download::progress, this, [this](qint64 done, qint64 total, int, int) {
+        m_status->setText(tr("Downloading WD14: %1 of %2 MB").arg(done >> 20).arg(total > 0 ? total >> 20 : 0));
+        m_progress->setRange(0, total > 0 ? 1000 : 0);
+        if (total > 0)
+            m_progress->setValue(int(done * 1000 / total));
+    });
+    connect(download, &Download::finished, this, [this, download](bool ok, const QString &error) {
+        download->deleteLater();
+        m_download = nullptr;
+        disconnect(m_stop, nullptr, nullptr, nullptr);
+        connect(m_stop, &QPushButton::clicked, this, [this] { m_engine->cancel(); });
+        setBusy(false);
+        if (!ok) {
+            m_status->setText(tr("WD14 was not downloaded: %1").arg(error));
+            return;
+        }
+        QSettings().setValue(QStringLiteral("wd14/on"), true);
+        m_status->setText(tr("WD14 is downloaded and on."));
+        m_rescanAfterLearning = true;
+        startLearning();
+    });
+    download->start();
+    return true;
 }

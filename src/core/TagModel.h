@@ -9,6 +9,7 @@
 
 #include "Sources.h"
 #include "TagFilter.h"
+#include "Wd14Labels.h"
 
 #include <QByteArray>
 #include <QHash>
@@ -32,8 +33,10 @@ public:
 
     struct Suggestion {
         QString tag;
-        float confidence = 0;    // the share of the (weighted) neighbours that have it
-        QVector<int> support;    // the neighbours that have it
+        float confidence = 0;    // the higher of the two below
+        QVector<int> support;    // the library's neighbours that have it
+        float fromLibrary = 0;   // the share of the (weighted) neighbours that have it
+        float fromWd14 = 0;      // WD14's probability, when the add-on is on
     };
 
     struct Guess {
@@ -66,6 +69,8 @@ public:
     const Params &params() const { return m_params; }
 
     int size() const { return int(m_pictures.size()); }
+    const float *vector(int i) const { return m_vectors.data() + size_t(i) * size_t(m_dim); }
+    const TagFilter &filter() const { return m_filter; }
     int dim() const { return m_dim; }
     const TaggedPicture &picture(int i) const { return m_pictures[i]; }
     const QStringList &usableTags(int i) const { return m_usable[i]; }
@@ -83,6 +88,13 @@ public:
     QVector<Trial> trials(int sample = 200, quint32 seed = 1) const;
     static Quality quality(const QVector<Trial> &trials, float threshold);
 
+    // The library's guesses and WD14's together: a tag both give is at the
+    // higher of its two confidences. WD14's characters count only from
+    // characterThreshold (they are names: a near miss is a wrong one); tags
+    // the filter refuses are dropped. A duplicate keeps the library's tags.
+    static QVector<Suggestion> mix(const Guess &library, const QVector<Wd14Tag> &wd14, const TagFilter &filter,
+                                   float characterThreshold);
+
 private:
     QVector<TaggedPicture> m_pictures;
     QVector<QStringList> m_usable;
@@ -92,4 +104,5 @@ private:
     QHash<QString, int> m_byPath;
     QVector<QPair<QString, int>> m_vocabulary;
     Params m_params;
+    TagFilter m_filter;
 };

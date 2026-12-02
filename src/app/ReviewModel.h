@@ -30,7 +30,9 @@ public:
         QByteArray md5;
         std::vector<float> vector;
         QString error;
-        TagModel::Guess guess;
+        TagModel::Guess guess;          // from the library alone
+        QVector<Wd14Tag> wd14;          // from WD14 (the add-on)
+        QVector<TagModel::Suggestion> tags;   // both together: what is shown
         int inLibrary = -1;          // this very file is a picture of the library
         int status = TallyDb::Unseen;
         bool started = false;        // accepted/rejected hold the user's choice
@@ -57,6 +59,11 @@ public:
     void setTagModel(std::shared_ptr<const TagModel> model);
     void guess(Item &item) const;
     const TagModel *tagModel() const { return m_model.get(); }
+    // From what share WD14's character tags count (they are names).
+    void setCharacterThreshold(float threshold);
+    float characterThreshold() const { return m_characterThreshold; }
+    // The add-on turned off: WD14's tags are dropped from every picture.
+    void dropWd14();
 
     // Accepts the confident guesses of a picture not looked at yet.
     void start(Item &item, float confident) const;
@@ -64,6 +71,7 @@ public:
 private:
     QVector<Item> m_items;
     std::shared_ptr<const TagModel> m_model;
+    float m_characterThreshold = 0.85f;
 };
 
 // A thumbnail with its name and a stripe saying how far its review got.

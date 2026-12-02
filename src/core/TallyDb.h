@@ -11,6 +11,9 @@
 #include <QHash>
 #include <QString>
 #include <QStringList>
+#include <QVector>
+
+#include "Wd14Labels.h"
 
 #include <vector>
 
@@ -37,6 +40,15 @@ public:
     // Every vector made by this model, by path.
     QHash<QString, Vector> vectors(const QString &model) const;
     void putVector(const QString &path, const QString &model, const Vector &vector);
+
+    // WD14's tags of pictures (those above a low floor), by path.
+    struct Wd14Row {
+        qint64 size = 0;
+        qint64 mtime = 0;
+        QVector<Wd14Tag> tags;
+    };
+    QHash<QString, Wd14Row> wd14(const QString &model) const;
+    void putWd14(const QString &path, const QString &model, const Wd14Row &row);
 
     enum Status { Unseen = 0, Reviewed = 1, Written = 2, Skipped = 3 };
     struct Review {

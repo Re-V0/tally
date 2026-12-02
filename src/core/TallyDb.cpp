@@ -57,6 +57,9 @@ TallyDb::TallyDb(const QString &path)
         "CREATE TABLE IF NOT EXISTS vectors ("
         "  path TEXT NOT NULL, model TEXT NOT NULL, size INTEGER NOT NULL, mtime INTEGER NOT NULL,"
         "  md5 TEXT NOT NULL, vector BLOB NOT NULL, PRIMARY KEY (path, model))",
+        "CREATE TABLE IF NOT EXISTS wd14 ("
+        "  path TEXT NOT NULL, model TEXT NOT NULL, size INTEGER NOT NULL, mtime INTEGER NOT NULL,"
+        "  tags TEXT NOT NULL, PRIMARY KEY (path, model))",
         "CREATE TABLE IF NOT EXISTS review ("
         "  path TEXT PRIMARY KEY, status INTEGER NOT NULL, accepted TEXT NOT NULL,"
         "  rejected TEXT NOT NULL, at TEXT NOT NULL)",
@@ -114,6 +117,45 @@ void TallyDb::putVector(const QString &path, const QString &model, const Vector 
         qWarning("TALLY: cannot keep the vector of %s: %s", qPrintable(path), qPrintable(q.lastError().text()));
 }
 
+QHash<QString, TallyDb::Wd14Row> TallyDb::wd14(const QString &model) const
+{
+    QHash<QString, Wd14Row> out;
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("SELECT path, size, mtime, tags FROM wd14 WHERE model = ?"));
+    q.addBindValue(model);
+    if (!q.exec())
+        return out;
+    while (q.next()) {
+        Wd14Row row;
+        row.size = q.value(1).toLongLong();
+        row.mtime = q.value(2).toLongLong();
+        // One tag a line: name, probability, 1 for a character.
+        for (const QString &line : q.value(3).toString().split(QLatin1Char('\n'), Qt::SkipEmptyParts)) {
+            const QStringList f = line.split(QLatin1Char('\t'));
+            if (f.size() == 3)
+                row.tags.append({f[0], f[1].toFloat(), f[2] == QLatin1String("1")});
+        }
+        out.insert(q.value(0).toString(), row);
+    }
+    return out;
+}
+
+void TallyDb::putWd14(const QString &path, const QString &model, const Wd14Row &row)
+{
+    QStringList lines;
+    for (const Wd14Tag &t : row.tags)
+        lines.append(QStringLiteral("%1\t%2\t%3").arg(t.tag).arg(double(t.probability), 0, 'g', 4).arg(t.character ? 1 : 0));
+    QSqlQuery q(QSqlDatabase::database(m_connection));
+    q.prepare(QStringLiteral("INSERT OR REPLACE INTO wd14 (path, model, size, mtime, tags) VALUES (?, ?, ?, ?, ?)"));
+    q.addBindValue(path);
+    q.addBindValue(model);
+    q.addBindValue(row.size);
+    q.addBindValue(row.mtime);
+    q.addBindValue(text(lines.join(QLatin1Char('\n'))));
+    if (!q.exec())
+        qWarning("TALLY: cannot keep WD14's tags of %s: %s", qPrintable(path), qPrintable(q.lastError().text()));
+}
+
 QHash<QString, TallyDb::Review> TallyDb::reviews(const QStringList &paths) const
 {
     QHash<QString, Review> out;
@@ -159,6 +201,13 @@ void TallyDb::moved(const QString &from, const QString &to, qint64 size, qint64 
     q.addBindValue(from);
     if (!q.exec())
         qWarning("TALLY: cannot move the vector of %s: %s", qPrintable(from), qPrintable(q.lastError().text()));
+    QSqlQuery w(db);
+    w.prepare(QStringLiteral("UPDATE OR REPLACE wd14 SET path = ?, size = ?, mtime = ? WHERE path = ?"));
+    w.addBindValue(to);
+    w.addBindValue(size);
+    w.addBindValue(mtime);
+    w.addBindValue(from);
+    w.exec();
     QSqlQuery d(db);
     d.prepare(QStringLiteral("DELETE FROM review WHERE path = ?"));
     d.addBindValue(from);

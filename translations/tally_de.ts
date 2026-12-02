@@ -1,7 +1,22 @@
 <?xml version='1.0' encoding='utf-8'?>
 <TS version="2.1" language="de_DE">
 <context>
+    <name>Download</name>
+    <message>
+        <source>Stopped.</source>
+        <translation>Angehalten.</translation>
+    </message>
+    <message>
+        <source>%1 does not match its checksum; it was deleted.</source>
+        <translation>%1 passt nicht zu seiner Prüfsumme; die Datei wurde gelöscht.</translation>
+    </message>
+</context>
+<context>
     <name>Engine</name>
+    <message>
+        <source>Cannot load WD14 %1: %2</source>
+        <translation>WD14 %1 lässt sich nicht laden: %2</translation>
+    </message>
     <message>
         <source>Cannot open TALLY's database %1: %2</source>
         <translation>TALLYs Datenbank %1 lässt sich nicht öffnen: %2</translation>
@@ -29,6 +44,10 @@
     <message>
         <source>Measuring the guesses</source>
         <translation>Prüfe die Vorschläge</translation>
+    </message>
+    <message>
+        <source>Measuring WD14 on your library</source>
+        <translation>Prüfe WD14 an deiner Bibliothek</translation>
     </message>
     <message>
         <source>Reading the pictures</source>
@@ -68,6 +87,10 @@
     <message>
         <source>Settings…</source>
         <translation>Einstellungen…</translation>
+    </message>
+    <message>
+        <source>WD14 add-on…</source>
+        <translation>WD14-Erweiterung…</translation>
     </message>
     <message>
         <source>Appearance</source>
@@ -204,8 +227,80 @@ Lege %1 nach:
 und starte TALLY neu. tools/export_clip_onnx.py erzeugt es aus OpenAIs ViT-B-32.pt.</translation>
     </message>
     <message>
-        <source>Nothing to learn from: choose B.LAIR_QT's library or folders in the settings.</source>
-        <translation>Nichts zum Lernen: wähle in den Einstellungen B.LAIR_QTs Bibliothek oder Ordner.</translation>
+        <source>No tagged pictures were found in B.LAIR_QT's library or the folders of the settings.
+
+Without a library, the WD14 add-on can suggest Danbooru's tags on its own: WD14 add-on… in the toolbar.</source>
+        <translation>In B.LAIR_QTs Bibliothek und den Ordnern der Einstellungen wurden keine getaggten Bilder gefunden.
+
+Ohne Bibliothek kann die WD14-Erweiterung allein Danbooru-Tags vorschlagen: WD14-Erweiterung… in der Werkzeugleiste.</translation>
+    </message>
+    <message>
+        <source>No tagged library yet: the suggestions come from WD14 alone.</source>
+        <translation>Noch keine getaggte Bibliothek: die Vorschläge kommen nur von WD14.</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;The add-on is &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; by SmilingWolf, under the Apache-2.0 licence, trained on Danbooru's pictures. It knows Danbooru's tags (about 8,100 for what is drawn and 2,750 characters), not your own ones, and drawings rather than photographs. TALLY does not contain it: it downloads it (379 MB) from Hugging Face, a fixed version, and checks its SHA-256. It runs only here, on your pictures.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Die Erweiterung ist &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; von SmilingWolf, unter der Apache-2.0-Lizenz, trainiert auf Danbooru-Bildern. Sie kennt Danbooru-Tags (etwa 8.100 für das Gezeichnete und 2.750 Figuren), nicht deine eigenen, und eher Zeichnungen als Fotos. TALLY enthält sie nicht: es lädt sie (379 MB) von Hugging Face, eine feste Version, und prüft ihre SHA-256. Sie läuft nur hier, auf deinen Bildern.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>WD14 add-on</source>
+        <translation>WD14-Erweiterung</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;TALLY learns tags from your library. The WD14 add-on also suggests Danbooru's tags for what it sees in a picture, with no library needed: a start when your library is small or empty, and tags your library has never seen.&lt;/p&gt;&lt;p&gt;%1 the model (379 MB)&lt;/p&gt;&lt;p&gt;The add-on is &lt;b&gt;%2&lt;/b&gt;.&lt;/p&gt;</source>
+        <translation>&lt;p&gt;TALLY lernt Tags aus deiner Bibliothek. Die WD14-Erweiterung schlägt außerdem Danbooru-Tags für das vor, was sie im Bild sieht, ganz ohne Bibliothek: ein Anfang, wenn deine Bibliothek klein oder leer ist, und Tags, die sie noch nie gesehen hat.&lt;/p&gt;&lt;p&gt;%1 das Modell (379 MB)&lt;/p&gt;&lt;p&gt;Die Erweiterung ist &lt;b&gt;%2&lt;/b&gt;.&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>on</source>
+        <translation>an</translation>
+    </message>
+    <message>
+        <source>off</source>
+        <translation>aus</translation>
+    </message>
+    <message>
+        <source>Turn on</source>
+        <translation>Einschalten</translation>
+    </message>
+    <message>
+        <source>Turn off</source>
+        <translation>Ausschalten</translation>
+    </message>
+    <message>
+        <source>Remove its files</source>
+        <translation>Ihre Dateien entfernen</translation>
+    </message>
+    <message>
+        <source>The WD14 add-on is off; the suggestions come from your library.</source>
+        <translation>Die WD14-Erweiterung ist aus; die Vorschläge kommen aus deiner Bibliothek.</translation>
+    </message>
+    <message>
+        <source>Delete the WD14 model from %1? It can be downloaded again.</source>
+        <translation>Das WD14-Modell aus %1 löschen? Es lässt sich wieder herunterladen.</translation>
+    </message>
+    <message>
+        <source>The WD14 add-on's files are deleted.</source>
+        <translation>Die Dateien der WD14-Erweiterung sind gelöscht.</translation>
+    </message>
+    <message>
+        <source>Download WD14?</source>
+        <translation>WD14 herunterladen?</translation>
+    </message>
+    <message>
+        <source>&lt;p&gt;Download 379 MB into %1 now?&lt;/p&gt;</source>
+        <translation>&lt;p&gt;Jetzt 379 MB nach %1 herunterladen?&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>Downloading WD14: %1 of %2 MB</source>
+        <translation>Lade WD14: %1 von %2 MB</translation>
+    </message>
+    <message>
+        <source>WD14 was not downloaded: %1</source>
+        <translation>WD14 wurde nicht heruntergeladen: %1</translation>
+    </message>
+    <message>
+        <source>WD14 is downloaded and on.</source>
+        <translation>WD14 ist heruntergeladen und an.</translation>
     </message>
     <message>
         <source>Learnt from %1 tagged pictures (%2 of B.LAIR_QT, %3 from folders); %4 read now, the rest remembered.</source>
@@ -222,10 +317,6 @@ und starte TALLY neu. tools/export_clip_onnx.py erzeugt es aus OpenAIs ViT-B-32.
     <message>
         <source>Nothing to learn from</source>
         <translation>Nichts zum Lernen</translation>
-    </message>
-    <message>
-        <source>No tagged pictures were found. Check the settings: B.LAIR_QT's library or folders with tags files.</source>
-        <translation>Keine getaggten Bilder gefunden. Prüfe die Einstellungen: B.LAIR_QTs Bibliothek oder Ordner mit Tag-Dateien.</translation>
     </message>
     <message>
         <source>Folder with pictures to tag</source>
@@ -260,6 +351,18 @@ und starte TALLY neu. tools/export_clip_onnx.py erzeugt es aus OpenAIs ViT-B-32.
         <translation>%1 der %2 ähnlichsten Bilder haben ihn.</translation>
     </message>
     <message>
+        <source>WD14: %1%</source>
+        <translation>WD14: %1%</translation>
+    </message>
+    <message>
+        <source>   (library %1% · WD14 %2%)</source>
+        <translation>   (Bibliothek %1% · WD14 %2%)</translation>
+    </message>
+    <message>
+        <source>   WD14</source>
+        <translation>   WD14</translation>
+    </message>
+    <message>
         <source>%1   (added)</source>
         <translation>%1   (hinzugefügt)</translation>
     </message>
@@ -276,12 +379,24 @@ und starte TALLY neu. tools/export_clip_onnx.py erzeugt es aus OpenAIs ViT-B-32.
         <translation>Lerne aus deiner Bibliothek…</translation>
     </message>
     <message>
+        <source>No tagged library yet: the suggestions come from WD14 alone, not measured on your pictures.</source>
+        <translation>Noch keine getaggte Bibliothek: die Vorschläge kommen nur von WD14, nicht an deinen Bildern geprüft.</translation>
+    </message>
+    <message>
         <source>Too few tagged pictures to measure how good the guesses are.</source>
         <translation>Zu wenige getaggte Bilder, um die Vorschläge zu prüfen.</translation>
     </message>
     <message>
         <source>Tried on %1 pictures of your library at "Show from" %2%: %3% of the shown tags right, %4% of their tags found, %5 tags per picture.</source>
         <translation>Geprüft an Bildern deiner Bibliothek (%1) bei „Zeigen ab“ %2%: %3% der gezeigten Tags richtig, %4% ihrer Tags gefunden, %5 Tags pro Bild.</translation>
+    </message>
+    <message>
+        <source>%1% right, %2% found</source>
+        <translation>%1% richtig, %2% gefunden</translation>
+    </message>
+    <message>
+        <source>With WD14, on %1 of those pictures: library alone %2 · WD14 alone %3 · together %4.</source>
+        <translation>Mit WD14, an %1 dieser Bilder: nur Bibliothek %2 · nur WD14 %3 · zusammen %4.</translation>
     </message>
     <message>
         <source>%1 pictures · %2 reviewed, not written · %3 written · %4 skipped</source>
@@ -417,6 +532,14 @@ und starte TALLY neu. tools/export_clip_onnx.py erzeugt es aus OpenAIs ViT-B-32.
     <message>
         <source>Similar pictures that vote:</source>
         <translation>Abstimmende ähnliche Bilder:</translation>
+    </message>
+    <message>
+        <source>WD14's character tags are names: a near miss is a wrong one, so they need more.</source>
+        <translation>WD14s Figuren-Tags sind Namen: knapp daneben ist falsch, darum brauchen sie mehr.</translation>
+    </message>
+    <message>
+        <source>WD14's characters from:</source>
+        <translation>WD14s Figuren ab:</translation>
     </message>
     <message>
         <source>Never suggest tags matching these patterns (one per line, regular expressions):</source>

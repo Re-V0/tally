@@ -88,10 +88,26 @@ void ReviewModel::guess(Item &item) const
 {
     item.guess = {};
     item.inLibrary = -1;
-    if (!m_model || item.vector.empty() || int(item.vector.size()) != m_model->dim())
-        return;
-    item.inLibrary = m_model->indexOf(item.path);
-    item.guess = m_model->guess(item.vector.data(), item.md5, item.inLibrary);
+    if (m_model && !item.vector.empty() && int(item.vector.size()) == m_model->dim()) {
+        item.inLibrary = m_model->indexOf(item.path);
+        item.guess = m_model->guess(item.vector.data(), item.md5, item.inLibrary);
+    }
+    item.tags = TagModel::mix(item.guess, item.wd14, m_model ? m_model->filter() : TagFilter(), m_characterThreshold);
+}
+
+void ReviewModel::setCharacterThreshold(float threshold)
+{
+    m_characterThreshold = threshold;
+    for (Item &it : m_items)
+        guess(it);
+}
+
+void ReviewModel::dropWd14()
+{
+    for (Item &it : m_items) {
+        it.wd14.clear();
+        guess(it);
+    }
 }
 
 void ReviewModel::start(Item &item, float confident) const
@@ -99,7 +115,7 @@ void ReviewModel::start(Item &item, float confident) const
     if (item.started)
         return;
     item.started = true;
-    for (const TagModel::Suggestion &s : item.guess.tags) {
+    for (const TagModel::Suggestion &s : item.tags) {
         if (s.confidence >= confident && !item.rejected.contains(s.tag))
             item.accepted.insert(s.tag);
     }

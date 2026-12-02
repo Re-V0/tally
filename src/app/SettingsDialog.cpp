@@ -77,6 +77,12 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     m_neighbours->setValue(s.value(QStringLiteral("guess/neighbours"), 10).toInt());
     m_neighbours->setToolTip(tr("How many of the most similar pictures of the library vote on the tags."));
     form->addRow(tr("Similar pictures that vote:"), m_neighbours);
+    m_characters = new QSpinBox(this);
+    m_characters->setRange(30, 100);
+    m_characters->setSuffix(QStringLiteral("%"));
+    m_characters->setValue(s.value(QStringLiteral("wd14/character"), 85).toInt());
+    m_characters->setToolTip(tr("WD14's character tags are names: a near miss is a wrong one, so they need more."));
+    form->addRow(tr("WD14's characters from:"), m_characters);
     layout->addLayout(form);
 
     layout->addWidget(new QLabel(tr("Never suggest tags matching these patterns (one per line, regular expressions):"), this));
@@ -105,6 +111,7 @@ void SettingsDialog::accept()
         folders.append(m_folders->item(i)->text());
     s.setValue(QStringLiteral("learn/folders"), folders);
     s.setValue(QStringLiteral("guess/neighbours"), m_neighbours->value());
+    s.setValue(QStringLiteral("wd14/character"), m_characters->value());
     QStringList patterns;
     for (const QString &line : m_meta->toPlainText().split(QLatin1Char('\n'))) {
         if (!line.trimmed().isEmpty())

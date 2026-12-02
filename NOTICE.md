@@ -35,6 +35,23 @@ terms of the licence, but TALLY keeps to them:
 - the model carries the biases of the data it was trained on, which OpenAI's
   card describes.
 
+## WD14 (the optional add-on)
+
+**The model** is SmilingWolf's `wd-vit-tagger-v3`
+(<https://huggingface.co/SmilingWolf/wd-vit-tagger-v3>), under the Apache-2.0
+licence, trained on Danbooru's pictures. TALLY does not ship it: when the user
+turns the add-on on, after asking, it downloads `model.onnx` (378 536 310
+bytes, SHA-256 `35f23693620b668f4d53fd3c62bf65e40af739bc52c7eb0fbc49258b58d065b6`)
+and `selected_tags.csv` (308 468 bytes, SHA-256
+`298633d94d0031d2081c0893f29c82eab7f0df00b08483ba8f29d1e979441217`) from
+commit `7f6b584d0bd3f55c4531f14ba3d4761b2bccdc0f` of that repository, and
+checks both. The tags it knows are Danbooru's.
+
+`src/core/Preprocess.cpp` prepares pictures as the model's demo
+(<https://huggingface.co/spaces/SmilingWolf/wd-tagger>) describes it:
+transparency over white, padded to a white square, scaled, BGR, 0-255. No
+code of the demo is copied.
+
 ## B.LAIR_QT
 
 TALLY reads B.LAIR_QT's library database (`posts`: source, file path, tags),
@@ -54,3 +71,4 @@ Catppuccin and the others, whose names are their authors'.
 |---|---|
 | Qt 6 (Widgets, SQL, Concurrent), linked dynamically | LGPL-3.0 |
 | ONNX Runtime, linked dynamically | MIT |
+| Qt 6 Network (the WD14 download) | LGPL-3.0 |

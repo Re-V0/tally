@@ -25,12 +25,13 @@ add_library(tally_core STATIC
     src/core/TagFilter.cpp src/core/TagFilter.h
     src/core/TagModel.cpp src/core/TagModel.h
     src/core/TallyDb.cpp src/core/TallyDb.h
+    src/core/Wd14Labels.cpp src/core/Wd14Labels.h
 )
 target_include_directories(tally_core PUBLIC src/core)
 target_link_libraries(tally_core PUBLIC Qt6::Core Qt6::Gui Qt6::Sql)
 
 if(TALLY_BUILD_APP)
-    find_package(Qt6 REQUIRED COMPONENTS Widgets LinguistTools)
+    find_package(Qt6 REQUIRED COMPONENTS Widgets Network LinguistTools)
 
     # ONNX Runtime: its CMake package where there is one, else the plain
     # header and library (Arch's onnxruntime-* packages, distribution builds).
@@ -50,18 +51,20 @@ if(TALLY_BUILD_APP)
     add_library(tally_engine STATIC
         src/core/ClipEncoder.cpp src/core/ClipEncoder.h
         src/core/Engine.cpp src/core/Engine.h
+        src/core/Wd14Tagger.cpp src/core/Wd14Tagger.h
     )
     target_link_libraries(tally_engine PUBLIC tally_core Qt6::Concurrent PRIVATE ${TALLY_ORT})
 
     qt_add_executable(tally
         src/app/main.cpp
         src/app/Appearance.cpp src/app/Appearance.h
+        src/app/Download.cpp src/app/Download.h
         src/app/MainWindow.cpp src/app/MainWindow.h
         src/app/ReviewModel.cpp src/app/ReviewModel.h
         src/app/SettingsDialog.cpp src/app/SettingsDialog.h
         data/tally.qrc
     )
-    target_link_libraries(tally PRIVATE tally_engine Qt6::Widgets)
+    target_link_libraries(tally PRIVATE tally_engine Qt6::Widgets Qt6::Network)
     target_compile_definitions(tally PRIVATE TALLY_VERSION="${PROJECT_VERSION}")
 
     qt_add_translations(tally TS_FILES translations/tally_pl.ts translations/tally_de.ts

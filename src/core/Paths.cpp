@@ -71,9 +71,10 @@ QString clipModelHome()
     return genericData() + QStringLiteral("/tally/models");
 }
 
-QString clipModel()
+namespace {
+
+QString findModel(const QString &file)
 {
-    const QString file = QString::fromLatin1(kClipModelFile);
     QStringList dirs{clipModelHome()};
     for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation))
         dirs.append(dir + QStringLiteral("/tally/models"));
@@ -83,6 +84,23 @@ QString clipModel()
             return path;
     }
     return {};
+}
+
+} // namespace
+
+QString clipModel()
+{
+    return findModel(QString::fromLatin1(kClipModelFile));
+}
+
+QString wd14Model()
+{
+    return findModel(QString::fromLatin1(kWd14ModelFile));
+}
+
+QString wd14Labels()
+{
+    return findModel(QString::fromLatin1(kWd14LabelsFile));
 }
 
 } // namespace Paths

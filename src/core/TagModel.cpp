@@ -18,6 +18,7 @@ TagModel::TagModel(QVector<TaggedPicture> pictures, std::vector<float> vectors, 
     : m_pictures(std::move(pictures))
     , m_vectors(std::move(vectors))
     , m_dim(dim)
+    , m_filter(filter)
 {
     Q_ASSERT(size_t(m_pictures.size()) * size_t(dim) == m_vectors.size());
     QHash<QString, int> counts;
@@ -94,7 +95,7 @@ TagModel::Guess TagModel::guess(const float *query, const QByteArray &md5, int e
         // The same file: its tags are the answer.
         out.duplicateOf = dupe;
         for (const QString &tag : m_usable[dupe])
-            out.tags.append({tag, 1.0f, {dupe}});
+            out.tags.append({tag, 1.0f, {dupe}, 1.0f, 0});
         return out;
     }
 
@@ -105,6 +106,7 @@ TagModel::Guess TagModel::guess(const float *query, const QByteArray &md5, int e
             Suggestion &s = score[tag];
             s.tag = tag;
             s.confidence += weights[size_t(j)];
+            s.fromLibrary = s.confidence;
             s.support.append(i);
         }
     }
@@ -164,4 +166,35 @@ TagModel::Quality TagModel::quality(const QVector<Trial> &trials, float threshol
     q.recall = real ? double(right) / real : 0;
     q.perPicture = trials.isEmpty() ? 0 : double(guessed) / trials.size();
     return q;
+}
+
+QVector<TagModel::Suggestion> TagModel::mix(const Guess &library, const QVector<Wd14Tag> &wd14, const TagFilter &filter,
+                                            float characterThreshold)
+{
+    QVector<Suggestion> out = library.tags;
+    if (library.duplicateOf >= 0)
+        return out;
+    QHash<QString, int> at;
+    for (int i = 0; i < out.size(); ++i)
+        at.insert(out[i].tag, i);
+    for (const Wd14Tag &w : wd14) {
+        if (!filter.usable(w.tag) || (w.character && w.probability < characterThreshold))
+            continue;
+        const int i = at.value(w.tag, -1);
+        if (i >= 0) {
+            out[i].fromWd14 = w.probability;
+            out[i].confidence = std::max(out[i].fromLibrary, w.probability);
+        } else {
+            Suggestion s;
+            s.tag = w.tag;
+            s.confidence = w.probability;
+            s.fromWd14 = w.probability;
+            at.insert(s.tag, int(out.size()));
+            out.append(s);
+        }
+    }
+    std::sort(out.begin(), out.end(), [](const Suggestion &a, const Suggestion &b) {
+        return a.confidence != b.confidence ? a.confidence > b.confidence : a.tag < b.tag;
+    });
+    return out;
 }

@@ -34,6 +34,13 @@ Loaded load(const QString &path, bool wantThumb);
 // cut out, RGB normalised by CLIP's mean and deviation, channels first.
 std::vector<float> toTensor(const QImage &image);
 
+// WD14's preprocessing (SmilingWolf's wd-tagger demo): transparency over
+// white, padded to a square with white, scaled to side x side, BGR, values
+// 0-255, channels last.
+std::vector<float> toWd14(const QImage &image, int side);
+// The file read for WD14: empty when it cannot be read.
+std::vector<float> loadWd14(const QString &path, int side);
+
 QByteArray md5Of(const QString &path);
 
 // Only a thumbnail (longer side `side`), decoded as small as the format allows.

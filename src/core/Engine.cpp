@@ -11,6 +11,7 @@
 #include "Preprocess.h"
 #include "Sources.h"
 #include "TallyDb.h"
+#include "Wd14Tagger.h"
 
 #include <QDateTime>
 #include <QFileInfo>
@@ -22,6 +23,8 @@ namespace {
 
 constexpr int kChunk = 64;   // pictures read at once
 constexpr int kBatch = 32;   // pictures CLIP takes at once
+constexpr int kWd14Batch = 8;    // pictures WD14 takes at once (448x448 each)
+constexpr int kWd14Samples = 60; // library pictures WD14 is measured on
 
 } // namespace
 
@@ -39,6 +42,89 @@ Engine::Engine(QString databasePath, QString modelPath, QObject *parent)
 }
 
 Engine::~Engine() = default;
+
+void Engine::setWd14(const QString &model, const QString &labels)
+{
+    if (model != m_wd14Model || labels != m_wd14Labels)
+        m_wd14.reset();
+    m_wd14Model = model;
+    m_wd14Labels = labels;
+}
+
+bool Engine::ensureWd14(QString *error)
+{
+    if (m_wd14)
+        return true;
+    if (m_wd14Model.isEmpty())
+        return false;
+    try {
+        m_wd14 = std::make_unique<Wd14Tagger>(m_wd14Model, m_wd14Labels);
+    } catch (const std::exception &e) {
+        if (error)
+            *error = tr("Cannot load WD14 %1: %2").arg(m_wd14Model, QString::fromUtf8(e.what()));
+        m_wd14Model.clear();   // not again on every chunk
+        return false;
+    }
+    return true;
+}
+
+QVector<QVector<Wd14Tag>> Engine::wd14For(const QStringList &paths, QString *error)
+{
+    QVector<QVector<Wd14Tag>> out(paths.size());
+    if (!ensureWd14(error))
+        return out;
+    const QString model = QString::fromLatin1(Wd14Tagger::kModelName);
+    const QHash<QString, TallyDb::Wd14Row> cache = m_db->wd14(model);
+    struct Job {
+        int row;
+        QString path;
+        qint64 size;
+        qint64 mtime;
+    };
+    QVector<Job> todo;
+    for (int i = 0; i < paths.size(); ++i) {
+        const QFileInfo fi(paths[i]);
+        const qint64 size = fi.size();
+        const qint64 mtime = fi.lastModified().toMSecsSinceEpoch();
+        const auto hit = cache.constFind(paths[i]);
+        if (hit != cache.cend() && hit->size == size && hit->mtime == mtime)
+            out[i] = hit->tags;
+        else
+            todo.append({i, paths[i], size, mtime});
+    }
+    const int side = m_wd14->side();
+    for (int b = 0; b < todo.size() && !m_cancel; b += kWd14Batch) {
+        const QVector<Job> batch = todo.mid(b, kWd14Batch);
+        const QVector<std::vector<float>> pixels = QtConcurrent::blockingMapped(
+            batch, [side](const Job &job) { return Preprocess::loadWd14(job.path, side); });
+        std::vector<float> all;
+        QVector<int> rows;
+        for (int k = 0; k < batch.size(); ++k) {
+            if (pixels[k].empty())
+                continue;
+            all.insert(all.end(), pixels[k].begin(), pixels[k].end());
+            rows.append(k);
+        }
+        if (rows.isEmpty())
+            continue;
+        QVector<QVector<Wd14Tag>> tags;
+        try {
+            tags = m_wd14->tag(all, int(rows.size()));
+        } catch (const std::exception &e) {
+            if (error)
+                *error = QString::fromUtf8(e.what());
+            continue;
+        }
+        m_db->begin();
+        for (int k = 0; k < rows.size(); ++k) {
+            const Job &job = batch[rows[k]];
+            out[job.row] = tags.value(k);
+            m_db->putWd14(job.path, model, {job.size, job.mtime, out[job.row]});
+        }
+        m_db->commit();
+    }
+    return out;
+}
 
 bool Engine::ensureEncoder()
 {
@@ -229,6 +315,29 @@ void Engine::learn(const Engine::LearnOptions &options)
     auto model = std::make_shared<const TagModel>(std::move(built));
     emit progress(tr("Measuring the guesses"), 0, 0);
     const QVector<TagModel::Trial> trials = model->trials();
+    if (options.wd14 && model->size() > 0) {
+        QVector<int> sample;
+        for (int i = 0; i < model->size(); ++i) {
+            if (!model->usableTags(i).isEmpty())
+                sample.append(i);
+        }
+        // Spread over the library, the same pictures each time.
+        if (sample.size() > kWd14Samples) {
+            QVector<int> spread;
+            for (int k = 0; k < kWd14Samples; ++k)
+                spread.append(sample[int(qint64(k) * sample.size() / kWd14Samples)]);
+            sample = spread;
+        }
+        QStringList paths;
+        for (int i : sample)
+            paths.append(model->picture(i).path);
+        emit progress(tr("Measuring WD14 on your library"), 0, 0);
+        const QVector<QVector<Wd14Tag>> tags = wd14For(paths, &report.wd14Error);
+        for (int k = 0; k < sample.size(); ++k) {
+            if (!tags[k].isEmpty())
+                report.wd14Samples.append({sample[k], tags[k]});
+        }
+    }
     emit learnt(model, trials, report);
 }
 
@@ -239,7 +348,18 @@ void Engine::scan(const QString &folder)
         return;
     emit progress(tr("Looking through %1").arg(folder), 0, 0);
     const QStringList paths = Sources::picturesIn(folder);
+    QString wd14Error;
     vectorsFor(paths, true, tr("Reading the pictures"), [&](int from, const Made &chunk) {
+        QVector<QVector<Wd14Tag>> wd14;
+        if (!m_wd14Model.isEmpty() || m_wd14) {
+            const QStringList chunkPaths = paths.mid(from, chunk.md5.size());
+            QString error;
+            wd14 = wd14For(chunkPaths, &error);
+            if (!error.isEmpty() && wd14Error.isEmpty()) {
+                wd14Error = error;
+                emit notice(error);
+            }
+        }
         QVector<Scanned> batch;
         for (int i = 0; i < int(chunk.md5.size()); ++i) {
             Scanned s;
@@ -247,6 +367,7 @@ void Engine::scan(const QString &folder)
             s.thumb = chunk.thumbs.value(i);
             s.md5 = chunk.md5[i];
             s.vector = chunk.vectors[size_t(i)];
+            s.wd14 = wd14.value(i);
             if (s.vector.empty())
                 s.error = tr("Cannot read this picture.");
             batch.append(std::move(s));

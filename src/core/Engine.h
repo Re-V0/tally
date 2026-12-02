@@ -19,6 +19,7 @@
 #include <vector>
 
 class ClipEncoder;
+class Wd14Tagger;
 class TallyDb;
 
 // The slow work, on a thread of its own: reading pictures, running CLIP,
@@ -33,6 +34,7 @@ public:
         QStringList folders;
         QStringList metaPatterns;
         int neighbours = 10;
+        bool wd14 = false;       // also run WD14 on a sample, to measure it
     };
 
     struct LearnReport {
@@ -42,6 +44,10 @@ public:
         int computed = 0;        // vectors made this time (the rest were cached)
         int unreadable = 0;
         QString blairqtError;
+        // WD14's tags of up to 60 tagged pictures of the library (by their
+        // index in the model), to measure it against their real tags.
+        QVector<QPair<int, QVector<Wd14Tag>>> wd14Samples;
+        QString wd14Error;
     };
 
     struct Scanned {
@@ -50,6 +56,7 @@ public:
         QByteArray md5;
         std::vector<float> vector;   // empty when the picture could not be read
         QString error;
+        QVector<Wd14Tag> wd14;      // with the add-on on
     };
 
     Engine(QString databasePath, QString modelPath, QObject *parent = nullptr);
@@ -61,6 +68,8 @@ public:
 public slots:
     void learn(const Engine::LearnOptions &options);
     void scan(const QString &folder);
+    // The WD14 add-on: on with these files, or off (empty paths).
+    void setWd14(const QString &model, const QString &labels);
 
 signals:
     void progress(const QString &what, int done, int total);
@@ -69,6 +78,8 @@ signals:
     void scanned(const QVector<Engine::Scanned> &batch);
     void scanFinished(const QString &folder, int pictures);
     void failed(const QString &message);
+    // Something to say that stops nothing (WD14 could not be loaded...).
+    void notice(const QString &message);
 
 private:
     bool ensureEncoder();
@@ -84,11 +95,19 @@ private:
     Made vectorsFor(const QStringList &paths, bool wantThumbs, const QString &what,
                     const std::function<void(int from, const Made &)> &chunkDone = {});
 
+    // WD14's tags of these files, from the cache or found now; *error says why
+    // there are none.
+    QVector<QVector<Wd14Tag>> wd14For(const QStringList &paths, QString *error);
+    bool ensureWd14(QString *error);
+
     QString m_databasePath;
     QString m_modelPath;
     std::unique_ptr<TallyDb> m_db;
     std::unique_ptr<ClipEncoder> m_encoder;
     std::atomic_bool m_cancel{false};
+    QString m_wd14Model;
+    QString m_wd14Labels;
+    std::unique_ptr<Wd14Tagger> m_wd14;
 };
 
 Q_DECLARE_METATYPE(Engine::LearnOptions)

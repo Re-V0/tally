@@ -12,6 +12,7 @@
 #include <QCryptographicHash>
 #include <QFile>
 #include <QImageReader>
+#include <QPainter>
 
 #include <algorithm>
 #include <cmath>
@@ -49,6 +50,46 @@ std::vector<float> toTensor(const QImage &image)
         }
     }
     return out;
+}
+
+std::vector<float> toWd14(const QImage &image, int side)
+{
+    if (image.isNull() || side <= 0)
+        return {};
+    const int w = image.width();
+    const int h = image.height();
+    const int square = std::max(w, h);
+    QImage canvas(square, square, QImage::Format_RGB32);
+    canvas.fill(Qt::white);
+    {
+        QPainter p(&canvas);
+        p.drawImage((square - w) / 2, (square - h) / 2, image);
+    }
+    if (square != side)
+        canvas = canvas.scaled(side, side, Qt::IgnoreAspectRatio, Qt::SmoothTransformation);
+    std::vector<float> out(size_t(side) * size_t(side) * 3);
+    for (int y = 0; y < side; ++y) {
+        const QRgb *row = reinterpret_cast<const QRgb *>(canvas.constScanLine(y));
+        float *o = out.data() + size_t(y) * size_t(side) * 3;
+        for (int x = 0; x < side; ++x) {
+            o[3 * x + 0] = float(qBlue(row[x]));
+            o[3 * x + 1] = float(qGreen(row[x]));
+            o[3 * x + 2] = float(qRed(row[x]));
+        }
+    }
+    return out;
+}
+
+std::vector<float> loadWd14(const QString &path, int side)
+{
+    QImageReader reader(path);
+    reader.setAutoTransform(true);
+    const QSize full = reader.size();
+    if (full.isValid() && std::max(full.width(), full.height()) > 2 * side) {
+        const double factor = double(2 * side) / std::max(full.width(), full.height());
+        reader.setScaledSize(QSize(std::max(1, int(full.width() * factor)), std::max(1, int(full.height() * factor))));
+    }
+    return toWd14(reader.read(), side);
 }
 
 QByteArray md5Of(const QString &path)

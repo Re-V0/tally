@@ -29,4 +29,5 @@ private:
     QListWidget *m_folders;
     QPlainTextEdit *m_meta;
     QSpinBox *m_neighbours;
+    QSpinBox *m_characters;
 };

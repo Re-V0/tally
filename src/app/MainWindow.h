@@ -43,6 +43,10 @@ private:
     void openSettings();
     void saveTags();
     void addToBlairqt();
+    void editWd14();
+    bool downloadWd14();
+    bool wd14On() const;
+    void sendWd14ToEngine();
 
     void onLearnt(std::shared_ptr<const TagModel> model, const QVector<TagModel::Trial> &trials,
                   const Engine::LearnReport &report);
@@ -78,6 +82,9 @@ private:
     ReviewModel *m_model = nullptr;
     std::shared_ptr<const TagModel> m_tagModel;
     QVector<TagModel::Trial> m_trials;
+    QVector<QPair<int, QVector<Wd14Tag>>> m_wd14Samples;
+    bool m_rescanAfterLearning = false;
+    QObject *m_download = nullptr;
     QString m_folder;
     bool m_busy = false;
     bool m_filling = false;
