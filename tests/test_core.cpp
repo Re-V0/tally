@@ -207,15 +207,9 @@ private slots:
         QVERIFY(!QFile::exists(dir.filePath(QStringLiteral("none.sqlite3"))));
     }
 
-    void escapedTagsAreUndone()
+    void cleanTagsDropsRepeatsAndEmpties()
     {
-        QCOMPARE(Sources::unescapeTag(QStringLiteral("baldur&#039;s_gate")), QStringLiteral("baldur's_gate"));
-        QCOMPARE(Sources::unescapeTag(QStringLiteral("a&amp;b&quot;&#x41;&gt;")), QStringLiteral("a&b\"A>"));
-        // Not an entity, a broken one, or one that would make a space: left as it is.
-        QCOMPARE(Sources::unescapeTag(QStringLiteral("rock_&_roll")), QStringLiteral("rock_&_roll"));
-        QCOMPARE(Sources::unescapeTag(QStringLiteral("&#0;x&nbsp;")), QStringLiteral("&#0;x&nbsp;"));
-        QCOMPARE(Sources::unescapeTag(QStringLiteral("a&#32;b")), QStringLiteral("a&#32;b"));
-        QCOMPARE(Sources::cleanTags({QStringLiteral("x&#039;"), QStringLiteral("x'"), QStringLiteral("y")}),
+        QCOMPARE(Sources::cleanTags({QStringLiteral("x'"), QString(), QStringLiteral("y"), QStringLiteral("x'")}),
                  (QStringList{"x'", "y"}));
     }
 

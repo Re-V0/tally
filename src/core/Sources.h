@@ -23,10 +23,7 @@ namespace Sources {
 // Whether a file is a picture TALLY can read (by its name).
 bool isPicture(const QString &path);
 
-// A tag with HTML entities undone: some sites hand tags out escaped
-// ("baldur&#039;s_gate"), and B.LAIR_QT keeps some of them that way.
-QString unescapeTag(const QString &tag);
-// Unescaped, without repeats or empty ones, in order.
+// Without repeats or empty ones, in order.
 QStringList cleanTags(const QStringList &tags);
 
 // Every picture of a folder and its subfolders, canonical paths, sorted.

@@ -60,51 +60,14 @@ QStringList picturesIn(const QString &folder)
     return out;
 }
 
-QString unescapeTag(const QString &tag)
-{
-    if (!tag.contains(QLatin1Char('&')))
-        return tag;
-    static const QRegularExpression entity(QStringLiteral("&(#[0-9]{1,7}|#[xX][0-9a-fA-F]{1,6}|amp|quot|apos|lt|gt);"));
-    QString out;
-    qsizetype last = 0;
-    auto it = entity.globalMatch(tag);
-    while (it.hasNext()) {
-        const auto m = it.next();
-        out += QStringView(tag).mid(last, m.capturedStart() - last);
-        const QString name = m.captured(1);
-        QString text;
-        if (name.startsWith(QLatin1Char('#'))) {
-            bool ok = false;
-            const bool hex = name.size() > 1 && (name[1] == QLatin1Char('x') || name[1] == QLatin1Char('X'));
-            const uint code = hex ? name.mid(2).toUInt(&ok, 16) : name.mid(1).toUInt(&ok, 10);
-            if (ok && code > 0 && code <= 0x10FFFF && !(code >= 0xD800 && code <= 0xDFFF)) {
-                const char32_t c = code;
-                text = QString::fromUcs4(&c, 1);
-            }
-        } else {
-            static const QHash<QString, QString> named{{QStringLiteral("amp"), QStringLiteral("&")},
-                                                       {QStringLiteral("quot"), QStringLiteral("\"")},
-                                                       {QStringLiteral("apos"), QStringLiteral("'")},
-                                                       {QStringLiteral("lt"), QStringLiteral("<")},
-                                                       {QStringLiteral("gt"), QStringLiteral(">")}};
-            text = named.value(name);
-        }
-        out += text.isEmpty() || text.at(0).isSpace() ? m.captured(0) : text;
-        last = m.capturedEnd();
-    }
-    out += QStringView(tag).mid(last);
-    return out;
-}
-
 QStringList cleanTags(const QStringList &tags)
 {
     QStringList out;
     QSet<QString> seen;
     for (const QString &tag : tags) {
-        const QString t = unescapeTag(tag);
-        if (!t.isEmpty() && !seen.contains(t)) {
-            seen.insert(t);
-            out.append(t);
+        if (!tag.isEmpty() && !seen.contains(tag)) {
+            seen.insert(tag);
+            out.append(tag);
         }
     }
     return out;
