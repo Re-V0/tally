@@ -57,6 +57,10 @@
         <source>Cannot read this picture.</source>
         <translation>Dieses Bild lässt sich nicht lesen.</translation>
     </message>
+    <message>
+        <source>WD14 is looking at the pictures</source>
+        <translation>WD14 sieht sich die Bilder an</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -239,6 +243,44 @@ Ohne Bibliothek kann die WD14-Erweiterung allein Danbooru-Tags vorschlagen: WD14
         <translation>Noch keine getaggte Bibliothek: die Vorschläge kommen nur von WD14.</translation>
     </message>
     <message>
+        <source>Tags files written: %1 (new tags: %2). Now in B.LAIR_QT: Library → "Import files...".</source>
+        <translation>Tag-Dateien geschrieben: %1 (neue Tags: %2). Jetzt in B.LAIR_QT: Bibliothek → „Dateien importieren...“.</translation>
+    </message>
+    <message>
+        <source>That is the folder under review. Choose a folder of B.LAIR_QT's library.</source>
+        <translation>Das ist der Ordner, der gerade durchgesehen wird. Wähle einen Ordner von B.LAIR_QTs Bibliothek.</translation>
+    </message>
+    <message>
+        <source>%1 reviewed pictures with their tags into:
+%2</source>
+        <translation>Durchgesehene Bilder (%1) mit ihren Tags nach:
+%2</translation>
+    </message>
+    <message>
+        <source>Move: the pictures leave this folder (on another disk: copied, checked, the originals to the trash). Copy: the originals stay as they are.</source>
+        <translation>Verschieben: die Bilder verlassen diesen Ordner (auf einem anderen Laufwerk: kopiert, geprüft, die Originale in den Papierkorb). Kopieren: die Originale bleiben, wie sie sind.</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Verschieben</translation>
+    </message>
+    <message>
+        <source>Copy, keep the originals</source>
+        <translation>Kopieren, Originale behalten</translation>
+    </message>
+    <message>
+        <source>Another folder…</source>
+        <translation>Anderer Ordner…</translation>
+    </message>
+    <message>
+        <source>Copied into %1: %2.</source>
+        <translation>Kopiert nach %1: %2.</translation>
+    </message>
+    <message>
+        <source>Now in B.LAIR_QT: Library → "Import files..." and choose them there; they are indexed in place, with their tags.</source>
+        <translation>Jetzt in B.LAIR_QT: Bibliothek → „Dateien importieren...“ und sie dort wählen; sie werden an Ort und Stelle erfasst, mit ihren Tags.</translation>
+    </message>
+    <message>
         <source>&lt;p&gt;The add-on is &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; by SmilingWolf, under the Apache-2.0 licence, trained on Danbooru's pictures. It knows Danbooru's tags (about 8,100 for what is drawn and 2,750 characters), not your own ones, and drawings rather than photographs. TALLY does not contain it: it downloads it (379 MB) from Hugging Face, a fixed version, and checks its SHA-256. It runs only here, on your pictures.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Die Erweiterung ist &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; von SmilingWolf, unter der Apache-2.0-Lizenz, trainiert auf Danbooru-Bildern. Sie kennt Danbooru-Tags (etwa 8.100 für das Gezeichnete und 2.750 Figuren), nicht deine eigenen, und eher Zeichnungen als Fotos. TALLY enthält sie nicht: es lädt sie (379 MB) von Hugging Face, eine feste Version, und prüft ihre SHA-256. Sie läuft nur hier, auf deinen Bildern.&lt;/p&gt;</translation>
     </message>
@@ -419,16 +461,8 @@ Ohne Bibliothek kann die WD14-Erweiterung allein Danbooru-Tags vorschlagen: WD14
         <translation>Davon haben schon eine Tag-Datei: %1. Was darin steht, bleibt; die neuen Tags kommen dazu.</translation>
     </message>
     <message>
-        <source>Tags files written: %1 (new tags: %2).</source>
-        <translation>Tag-Dateien geschrieben: %1 (neue Tags: %2).</translation>
-    </message>
-    <message>
         <source>Not written:</source>
         <translation>Nicht geschrieben:</translation>
-    </message>
-    <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
-        <translation>Jetzt in B.LAIR_QT: Reiter Bibliothek → „Dateien importieren...“ und diese Bilder wählen (oder den Ordner auf die Bibliothek ziehen). Der Import liest die Tag-Dateien mit.</translation>
     </message>
     <message>
         <source>Move to B.LAIR_QT's folder</source>
@@ -445,14 +479,6 @@ Ohne Bibliothek kann die WD14-Erweiterung allein Danbooru-Tags vorschlagen: WD14
     <message>
         <source>Folder in B.LAIR_QT's library</source>
         <translation>Ordner in B.LAIR_QTs Bibliothek</translation>
-    </message>
-    <message>
-        <source>Move %1 pictures with their tags into %2?</source>
-        <translation>Bilder (%1) mit ihren Tags nach %2 verschieben?</translation>
-    </message>
-    <message>
-        <source>They leave %1: moved, or on another disk copied, checked and the originals put in the trash.</source>
-        <translation>Sie verlassen %1: verschoben, oder auf einem anderen Laufwerk kopiert, geprüft und die Originale in den Papierkorb gelegt.</translation>
     </message>
     <message>
         <source>Left here, already in B.LAIR_QT's library: %1.</source>
@@ -477,10 +503,6 @@ Ohne Bibliothek kann die WD14-Erweiterung allein Danbooru-Tags vorschlagen: WD14
     <message>
         <source>Not moved:</source>
         <translation>Nicht verschoben:</translation>
-    </message>
-    <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose them in that folder. Pictures inside its folder are indexed where they are, with their tags, not copied.</source>
-        <translation>Jetzt in B.LAIR_QT: Reiter Bibliothek → „Dateien importieren...“ und sie in jenem Ordner wählen. Bilder in seinem Ordner werden dort erfasst, wo sie liegen, mit ihren Tags, ohne Kopie.</translation>
     </message>
 </context>
 <context>

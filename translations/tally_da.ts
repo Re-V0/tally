@@ -57,6 +57,10 @@
         <source>Cannot read this picture.</source>
         <translation>Kan ikke læse dette billede.</translation>
     </message>
+    <message>
+        <source>WD14 is looking at the pictures</source>
+        <translation>WD14 ser på billederne</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -239,6 +243,44 @@ Uden bibliotek kan WD14-tilføjelsen selv foreslå Danbooru-tags: WD14-tilføjel
         <translation>Intet tagget bibliotek endnu: forslagene kommer kun fra WD14.</translation>
     </message>
     <message>
+        <source>Tags files written: %1 (new tags: %2). Now in B.LAIR_QT: Library → "Import files...".</source>
+        <translation>Tag-filer skrevet: %1 (nye tags: %2). Nu i B.LAIR_QT: Bibliotek → „Importér filer...“.</translation>
+    </message>
+    <message>
+        <source>That is the folder under review. Choose a folder of B.LAIR_QT's library.</source>
+        <translation>Det er mappen, der gennemses. Vælg en mappe i B.LAIR_QTs bibliotek.</translation>
+    </message>
+    <message>
+        <source>%1 reviewed pictures with their tags into:
+%2</source>
+        <translation>Gennemsete billeder (%1) med deres tags til:
+%2</translation>
+    </message>
+    <message>
+        <source>Move: the pictures leave this folder (on another disk: copied, checked, the originals to the trash). Copy: the originals stay as they are.</source>
+        <translation>Flyt: billederne forlader denne mappe (på et andet drev: kopieret, tjekket, originalerne i papirkurven). Kopiér: originalerne bliver, som de er.</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Flyt</translation>
+    </message>
+    <message>
+        <source>Copy, keep the originals</source>
+        <translation>Kopiér, behold originalerne</translation>
+    </message>
+    <message>
+        <source>Another folder…</source>
+        <translation>Anden mappe…</translation>
+    </message>
+    <message>
+        <source>Copied into %1: %2.</source>
+        <translation>Kopieret til %1: %2.</translation>
+    </message>
+    <message>
+        <source>Now in B.LAIR_QT: Library → "Import files..." and choose them there; they are indexed in place, with their tags.</source>
+        <translation>Nu i B.LAIR_QT: Bibliotek → „Importér filer...“ og vælg dem der; de indekseres på stedet, med deres tags.</translation>
+    </message>
+    <message>
         <source>&lt;p&gt;The add-on is &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; by SmilingWolf, under the Apache-2.0 licence, trained on Danbooru's pictures. It knows Danbooru's tags (about 8,100 for what is drawn and 2,750 characters), not your own ones, and drawings rather than photographs. TALLY does not contain it: it downloads it (379 MB) from Hugging Face, a fixed version, and checks its SHA-256. It runs only here, on your pictures.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Tilføjelsen er &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; af SmilingWolf, under Apache-2.0-licensen, trænet på Danbooru-billeder. Den kender Danbooru-tags (omkring 8.100 for det tegnede og 2.750 figurer), ikke dine egne, og tegninger snarere end fotos. TALLY indeholder den ikke: den henter den (379 MB) fra Hugging Face, en fast version, og tjekker dens SHA-256. Den kører kun her, på dine billeder.&lt;/p&gt;</translation>
     </message>
@@ -419,16 +461,8 @@ Uden bibliotek kan WD14-tilføjelsen selv foreslå Danbooru-tags: WD14-tilføjel
         <translation>Har allerede en tag-fil: %1. Det, der står i den, bliver; de nye tags tilføjes.</translation>
     </message>
     <message>
-        <source>Tags files written: %1 (new tags: %2).</source>
-        <translation>Tag-filer skrevet: %1 (nye tags: %2).</translation>
-    </message>
-    <message>
         <source>Not written:</source>
         <translation>Ikke skrevet:</translation>
-    </message>
-    <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
-        <translation>Nu i B.LAIR_QT: fanen Bibliotek → „Importér filer...“ og vælg disse billeder (eller slip mappen på biblioteket). Importen læser tag-filerne med.</translation>
     </message>
     <message>
         <source>Move to B.LAIR_QT's folder</source>
@@ -445,14 +479,6 @@ Uden bibliotek kan WD14-tilføjelsen selv foreslå Danbooru-tags: WD14-tilføjel
     <message>
         <source>Folder in B.LAIR_QT's library</source>
         <translation>Mappe i B.LAIR_QTs bibliotek</translation>
-    </message>
-    <message>
-        <source>Move %1 pictures with their tags into %2?</source>
-        <translation>Flyt billeder (%1) med deres tags til %2?</translation>
-    </message>
-    <message>
-        <source>They leave %1: moved, or on another disk copied, checked and the originals put in the trash.</source>
-        <translation>De forlader %1: flyttet, eller på et andet drev kopieret, tjekket og originalerne lagt i papirkurven.</translation>
     </message>
     <message>
         <source>Left here, already in B.LAIR_QT's library: %1.</source>
@@ -477,10 +503,6 @@ Uden bibliotek kan WD14-tilføjelsen selv foreslå Danbooru-tags: WD14-tilføjel
     <message>
         <source>Not moved:</source>
         <translation>Ikke flyttet:</translation>
-    </message>
-    <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose them in that folder. Pictures inside its folder are indexed where they are, with their tags, not copied.</source>
-        <translation>Nu i B.LAIR_QT: fanen Bibliotek → „Importér filer...“ og vælg dem i den mappe. Billeder i dets mappe indekseres, hvor de ligger, med deres tags, uden kopi.</translation>
     </message>
 </context>
 <context>

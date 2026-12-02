@@ -39,6 +39,7 @@ Engine::Engine(QString databasePath, QString modelPath, QObject *parent)
     qRegisterMetaType<QVector<Engine::Scanned>>();
     qRegisterMetaType<std::shared_ptr<const TagModel>>();
     qRegisterMetaType<QVector<TagModel::Trial>>();
+    qRegisterMetaType<QVector<QPair<QString, QVector<Wd14Tag>>>>();
 }
 
 Engine::~Engine() = default;
@@ -68,7 +69,8 @@ bool Engine::ensureWd14(QString *error)
     return true;
 }
 
-QVector<QVector<Wd14Tag>> Engine::wd14For(const QStringList &paths, QString *error)
+QVector<QVector<Wd14Tag>> Engine::wd14For(const QStringList &paths, QString *error, const QString &what,
+                                          const Wd14Ready &ready)
 {
     QVector<QVector<Wd14Tag>> out(paths.size());
     if (!ensureWd14(error))
@@ -92,7 +94,19 @@ QVector<QVector<Wd14Tag>> Engine::wd14For(const QStringList &paths, QString *err
         else
             todo.append({i, paths[i], size, mtime});
     }
+    if (ready) {
+        QVector<int> cached;
+        for (int i = 0; i < paths.size(); ++i) {
+            if (!out[i].isEmpty())
+                cached.append(i);
+        }
+        if (!cached.isEmpty())
+            ready(cached, out);
+    }
     const int side = m_wd14->side();
+    const int already = int(paths.size() - todo.size());
+    if (!what.isEmpty() && !todo.isEmpty())
+        emit progress(what, already, int(paths.size()));
     for (int b = 0; b < todo.size() && !m_cancel; b += kWd14Batch) {
         const QVector<Job> batch = todo.mid(b, kWd14Batch);
         const QVector<std::vector<float>> pixels = QtConcurrent::blockingMapped(
@@ -116,12 +130,18 @@ QVector<QVector<Wd14Tag>> Engine::wd14For(const QStringList &paths, QString *err
             continue;
         }
         m_db->begin();
+        QVector<int> done;
         for (int k = 0; k < rows.size(); ++k) {
             const Job &job = batch[rows[k]];
             out[job.row] = tags.value(k);
             m_db->putWd14(job.path, model, {job.size, job.mtime, out[job.row]});
+            done.append(job.row);
         }
         m_db->commit();
+        if (ready)
+            ready(done, out);
+        if (!what.isEmpty())
+            emit progress(what, already + std::min(int(todo.size()), b + kWd14Batch), int(paths.size()));
     }
     return out;
 }
@@ -328,11 +348,15 @@ void Engine::learn(const Engine::LearnOptions &options)
                 spread.append(sample[int(qint64(k) * sample.size() / kWd14Samples)]);
             sample = spread;
         }
-        QStringList paths;
+        QStringList samplePaths;
         for (int i : sample)
-            paths.append(model->picture(i).path);
-        emit progress(tr("Measuring WD14 on your library"), 0, 0);
-        const QVector<QVector<Wd14Tag>> tags = wd14For(paths, &report.wd14Error);
+            samplePaths.append(model->picture(i).path);
+        const QVector<QVector<Wd14Tag>> tags = wd14For(samplePaths, &report.wd14Error,
+                                                       tr("Measuring WD14 on your library"));
+        if (m_cancel) {
+            emit failed(tr("Stopped."));
+            return;
+        }
         for (int k = 0; k < sample.size(); ++k) {
             if (!tags[k].isEmpty())
                 report.wd14Samples.append({sample[k], tags[k]});
@@ -348,18 +372,7 @@ void Engine::scan(const QString &folder)
         return;
     emit progress(tr("Looking through %1").arg(folder), 0, 0);
     const QStringList paths = Sources::picturesIn(folder);
-    QString wd14Error;
     vectorsFor(paths, true, tr("Reading the pictures"), [&](int from, const Made &chunk) {
-        QVector<QVector<Wd14Tag>> wd14;
-        if (!m_wd14Model.isEmpty() || m_wd14) {
-            const QStringList chunkPaths = paths.mid(from, chunk.md5.size());
-            QString error;
-            wd14 = wd14For(chunkPaths, &error);
-            if (!error.isEmpty() && wd14Error.isEmpty()) {
-                wd14Error = error;
-                emit notice(error);
-            }
-        }
         QVector<Scanned> batch;
         for (int i = 0; i < int(chunk.md5.size()); ++i) {
             Scanned s;
@@ -367,12 +380,26 @@ void Engine::scan(const QString &folder)
             s.thumb = chunk.thumbs.value(i);
             s.md5 = chunk.md5[i];
             s.vector = chunk.vectors[size_t(i)];
-            s.wd14 = wd14.value(i);
             if (s.vector.empty())
                 s.error = tr("Cannot read this picture.");
             batch.append(std::move(s));
         }
         emit scanned(batch);
     });
+    // WD14 is slow on a CPU: the pictures are there to review meanwhile, and
+    // its tags join them as they come.
+    emit picturesRead(folder, int(paths.size()));
+    if (!m_cancel && (!m_wd14Model.isEmpty() || m_wd14)) {
+        QString error;
+        wd14For(paths, &error, tr("WD14 is looking at the pictures"),
+                [&](const QVector<int> &rows, const QVector<QVector<Wd14Tag>> &all) {
+                    QVector<QPair<QString, QVector<Wd14Tag>>> tags;
+                    for (int row : rows)
+                        tags.append({paths[row], all[row]});
+                    emit wd14Ready(tags);
+                });
+        if (!error.isEmpty())
+            emit notice(error);
+    }
     emit scanFinished(folder, m_cancel ? -1 : int(paths.size()));
 }

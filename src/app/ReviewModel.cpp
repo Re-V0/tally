@@ -48,6 +48,7 @@ void ReviewModel::clear()
 {
     beginResetModel();
     m_items.clear();
+    m_rows.clear();
     endResetModel();
 }
 
@@ -59,6 +60,7 @@ void ReviewModel::append(QVector<Item> items)
         guess(it);
     beginInsertRows({}, int(m_items.size()), int(m_items.size() + items.size()) - 1);
     m_items += std::move(items);
+    reindex();
     endInsertRows();
 }
 
@@ -72,7 +74,29 @@ void ReviewModel::remove(int row)
 {
     beginRemoveRows({}, row, row);
     m_items.removeAt(row);
+    reindex();
     endRemoveRows();
+}
+
+void ReviewModel::reindex()
+{
+    m_rows.clear();
+    for (int i = 0; i < m_items.size(); ++i)
+        m_rows.insert(m_items[i].path, i);
+}
+
+void ReviewModel::setWd14(int row, QVector<Wd14Tag> tags, float confident)
+{
+    Item &it = m_items[row];
+    it.wd14 = std::move(tags);
+    guess(it);
+    if (it.started && !it.touched && it.status == TallyDb::Unseen) {
+        for (const TagModel::Suggestion &s : it.tags) {
+            if (s.confidence >= confident && !it.rejected.contains(s.tag))
+                it.accepted.insert(s.tag);
+        }
+    }
+    changed(row);
 }
 
 void ReviewModel::setTagModel(std::shared_ptr<const TagModel> model)
@@ -148,6 +172,7 @@ void ReviewDelegate::paint(QPainter *painter, const QStyleOptionViewItem &option
     case TallyDb::Reviewed: stripe = QColor(0x3d, 0xa8, 0x5a); break;
     case TallyDb::Written:  stripe = QColor(0x3a, 0x7b, 0xd5); break;
     case TallyDb::Skipped:  stripe = pal.color(QPalette::Mid); break;
+    case TallyDb::Copied:   stripe = QColor(0x9b, 0x59, 0xb6); break;
     default: break;
     }
     if (stripe.isValid())

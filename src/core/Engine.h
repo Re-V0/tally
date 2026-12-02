@@ -56,7 +56,6 @@ public:
         QByteArray md5;
         std::vector<float> vector;   // empty when the picture could not be read
         QString error;
-        QVector<Wd14Tag> wd14;      // with the add-on on
     };
 
     Engine(QString databasePath, QString modelPath, QObject *parent = nullptr);
@@ -76,6 +75,10 @@ signals:
     void learnt(std::shared_ptr<const TagModel> model, const QVector<TagModel::Trial> &trials,
                 const Engine::LearnReport &report);
     void scanned(const QVector<Engine::Scanned> &batch);
+    // WD14's tags of pictures already scanned, as WD14 gets to them.
+    void wd14Ready(const QVector<QPair<QString, QVector<Wd14Tag>>> &tags);
+    // Every picture of the folder is read and handed over; WD14 may follow.
+    void picturesRead(const QString &folder, int pictures);
     void scanFinished(const QString &folder, int pictures);
     void failed(const QString &message);
     // Something to say that stops nothing (WD14 could not be loaded...).
@@ -96,8 +99,11 @@ private:
                     const std::function<void(int from, const Made &)> &chunkDone = {});
 
     // WD14's tags of these files, from the cache or found now; *error says why
-    // there are none.
-    QVector<QVector<Wd14Tag>> wd14For(const QStringList &paths, QString *error);
+    // there are none. With `what`, the work shows as progress; with
+    // `ready`, the tags are handed over as they come (the cached ones first).
+    using Wd14Ready = std::function<void(const QVector<int> &rows, const QVector<QVector<Wd14Tag>> &all)>;
+    QVector<QVector<Wd14Tag>> wd14For(const QStringList &paths, QString *error, const QString &what = {},
+                                      const Wd14Ready &ready = {});
     bool ensureWd14(QString *error);
 
     QString m_databasePath;

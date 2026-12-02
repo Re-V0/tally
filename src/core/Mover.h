@@ -15,6 +15,11 @@
 // folder where it lies, so the picture ends up there once, with its tags.
 namespace Mover {
 
+enum class Mode {
+    Move,   // the original leaves its folder
+    Copy,   // the original stays where it is, its tags file too
+};
+
 struct Result {
     bool ok = false;         // the picture and its tags are in the folder
     QString newPath;
@@ -32,6 +37,12 @@ QString freeName(const QString &folder, const QString &fileName);
 // the original's tags and then `tags`. When the folder holds the very same
 // file under the same name, the tags go to that one and the original to the
 // trash. On failure nothing is left half done.
-Result move(const QString &path, const QString &folder, const QStringList &tags);
+// With Mode::Copy the picture is copied and checked, and the original and
+// its tags file stay as they are.
+Result move(const QString &path, const QString &folder, const QStringList &tags, Mode mode = Mode::Move);
+
+// How an original goes to the trash (QFile::moveToTrash). The tests put
+// their own here, so as not to fill the user's trash.
+void setTrash(bool (*trash)(const QString &path));
 
 } // namespace Mover

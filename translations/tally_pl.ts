@@ -57,6 +57,10 @@
         <source>Cannot read this picture.</source>
         <translation>Nie można odczytać tego obrazka.</translation>
     </message>
+    <message>
+        <source>WD14 is looking at the pictures</source>
+        <translation>WD14 ogląda obrazki</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -239,6 +243,44 @@ Bez biblioteki dodatek WD14 może sam podpowiadać tagi Danbooru: Dodatek WD14�
         <translation>Nie ma jeszcze otagowanej biblioteki: podpowiedzi pochodzą tylko z WD14.</translation>
     </message>
     <message>
+        <source>Tags files written: %1 (new tags: %2). Now in B.LAIR_QT: Library → "Import files...".</source>
+        <translation>Zapisane pliki z tagami: %1 (nowe tagi: %2). Teraz w B.LAIR_QT: Biblioteka → „Importuj pliki...”.</translation>
+    </message>
+    <message>
+        <source>That is the folder under review. Choose a folder of B.LAIR_QT's library.</source>
+        <translation>To jest przeglądany folder. Wybierz folder z biblioteki B.LAIR_QT.</translation>
+    </message>
+    <message>
+        <source>%1 reviewed pictures with their tags into:
+%2</source>
+        <translation>Przejrzane obrazki (%1) razem z tagami do:
+%2</translation>
+    </message>
+    <message>
+        <source>Move: the pictures leave this folder (on another disk: copied, checked, the originals to the trash). Copy: the originals stay as they are.</source>
+        <translation>Przenieś: obrazki znikną z tego folderu (na innym dysku: skopiowane, sprawdzone, oryginały do kosza). Kopiuj: oryginały zostają, jak są.</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Przenieś</translation>
+    </message>
+    <message>
+        <source>Copy, keep the originals</source>
+        <translation>Kopiuj, zachowaj oryginały</translation>
+    </message>
+    <message>
+        <source>Another folder…</source>
+        <translation>Inny folder…</translation>
+    </message>
+    <message>
+        <source>Copied into %1: %2.</source>
+        <translation>Skopiowane do %1: %2.</translation>
+    </message>
+    <message>
+        <source>Now in B.LAIR_QT: Library → "Import files..." and choose them there; they are indexed in place, with their tags.</source>
+        <translation>Teraz w B.LAIR_QT: Biblioteka → „Importuj pliki...” i wybierz je tam; zostaną zaindeksowane na miejscu, razem z tagami.</translation>
+    </message>
+    <message>
         <source>&lt;p&gt;The add-on is &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; by SmilingWolf, under the Apache-2.0 licence, trained on Danbooru's pictures. It knows Danbooru's tags (about 8,100 for what is drawn and 2,750 characters), not your own ones, and drawings rather than photographs. TALLY does not contain it: it downloads it (379 MB) from Hugging Face, a fixed version, and checks its SHA-256. It runs only here, on your pictures.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Dodatek to &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; autorstwa SmilingWolfa, na licencji Apache-2.0, wytrenowany na obrazkach z Danbooru. Zna tagi Danbooru (około 8100 opisujących to, co narysowane, i 2750 postaci), nie Twoje własne, i rysunki raczej niż zdjęcia. TALLY go nie zawiera: pobiera go (379 MB) z Hugging Face, w ustalonej wersji, i sprawdza jego SHA-256. Działa tylko tutaj, na Twoich obrazkach.&lt;/p&gt;</translation>
     </message>
@@ -419,16 +461,8 @@ Bez biblioteki dodatek WD14 może sam podpowiadać tagi Danbooru: Dodatek WD14�
         <translation>Część z nich (%1) ma już plik z tagami: to, co w nim jest, zostaje, a nowe tagi są dopisywane.</translation>
     </message>
     <message>
-        <source>Tags files written: %1 (new tags: %2).</source>
-        <translation>Zapisane pliki z tagami: %1 (nowe tagi: %2).</translation>
-    </message>
-    <message>
         <source>Not written:</source>
         <translation>Niezapisane:</translation>
-    </message>
-    <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
-        <translation>Teraz w B.LAIR_QT: zakładka Biblioteka → „Importuj pliki...” i wybierz te obrazki (albo upuść folder na bibliotekę). Import wczyta razem z nimi pliki z tagami.</translation>
     </message>
     <message>
         <source>Move to B.LAIR_QT's folder</source>
@@ -445,14 +479,6 @@ Bez biblioteki dodatek WD14 może sam podpowiadać tagi Danbooru: Dodatek WD14�
     <message>
         <source>Folder in B.LAIR_QT's library</source>
         <translation>Folder w bibliotece B.LAIR_QT</translation>
-    </message>
-    <message>
-        <source>Move %1 pictures with their tags into %2?</source>
-        <translation>Przenieść obrazki (%1) razem z tagami do %2?</translation>
-    </message>
-    <message>
-        <source>They leave %1: moved, or on another disk copied, checked and the originals put in the trash.</source>
-        <translation>Znikną z %1: przeniesione, a na innym dysku skopiowane, sprawdzone i oryginały przeniesione do kosza.</translation>
     </message>
     <message>
         <source>Left here, already in B.LAIR_QT's library: %1.</source>
@@ -477,10 +503,6 @@ Bez biblioteki dodatek WD14 może sam podpowiadać tagi Danbooru: Dodatek WD14�
     <message>
         <source>Not moved:</source>
         <translation>Nieprzeniesione:</translation>
-    </message>
-    <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose them in that folder. Pictures inside its folder are indexed where they are, with their tags, not copied.</source>
-        <translation>Teraz w B.LAIR_QT: zakładka Biblioteka → „Importuj pliki...” i wybierz je w tamtym folderze. Obrazki z jego folderu są indeksowane tam, gdzie leżą, razem z tagami, bez kopiowania.</translation>
     </message>
 </context>
 <context>

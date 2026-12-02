@@ -35,7 +35,8 @@ public:
         QVector<TagModel::Suggestion> tags;   // both together: what is shown
         int inLibrary = -1;          // this very file is a picture of the library
         int status = TallyDb::Unseen;
-        bool started = false;        // accepted/rejected hold the user's choice
+        bool started = false;        // accepted/rejected are set (the sure tags ticked)
+        bool touched = false;        // ...and the user changed them
         QSet<QString> accepted;
         QSet<QString> rejected;
     };
@@ -54,6 +55,10 @@ public:
     int size() const { return int(m_items.size()); }
     void changed(int row);
     void remove(int row);
+    int rowOf(const QString &path) const { return m_rows.value(path, -1); }
+    // WD14's tags arriving after the picture: a picture the user has not
+    // touched gets the newly sure ones ticked.
+    void setWd14(int row, QVector<Wd14Tag> tags, float confident);
 
     // Guesses for every picture from this model (none without one).
     void setTagModel(std::shared_ptr<const TagModel> model);
@@ -70,8 +75,11 @@ public:
 
 private:
     QVector<Item> m_items;
+    void reindex();
+
     std::shared_ptr<const TagModel> m_model;
     float m_characterThreshold = 0.85f;
+    QHash<QString, int> m_rows;
 };
 
 // A thumbnail with its name and a stripe saying how far its review got.

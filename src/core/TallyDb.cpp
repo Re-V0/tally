@@ -214,6 +214,24 @@ void TallyDb::moved(const QString &from, const QString &to, qint64 size, qint64 
     d.exec();
 }
 
+void TallyDb::copied(const QString &from, const QString &to, qint64 size, qint64 mtime)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection);
+    for (const char *sql : {"INSERT OR REPLACE INTO vectors (path, model, size, mtime, md5, vector)"
+                            " SELECT ?, model, ?, ?, md5, vector FROM vectors WHERE path = ?",
+                            "INSERT OR REPLACE INTO wd14 (path, model, size, mtime, tags)"
+                            " SELECT ?, model, ?, ?, tags FROM wd14 WHERE path = ?"}) {
+        QSqlQuery q(db);
+        q.prepare(QString::fromLatin1(sql));
+        q.addBindValue(to);
+        q.addBindValue(size);
+        q.addBindValue(mtime);
+        q.addBindValue(from);
+        if (!q.exec())
+            qWarning("TALLY: cannot copy the cache of %s: %s", qPrintable(from), qPrintable(q.lastError().text()));
+    }
+}
+
 void TallyDb::begin()
 {
     QSqlDatabase::database(m_connection).transaction();

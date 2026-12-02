@@ -57,6 +57,10 @@
         <source>Cannot read this picture.</source>
         <translation>Не удаётся прочитать это изображение.</translation>
     </message>
+    <message>
+        <source>WD14 is looking at the pictures</source>
+        <translation>WD14 смотрит изображения</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
@@ -239,6 +243,44 @@ Without a library, the WD14 add-on can suggest Danbooru's tags on its own: WD14 
         <translation>Библиотеки с тегами пока нет: подсказки только от WD14.</translation>
     </message>
     <message>
+        <source>Tags files written: %1 (new tags: %2). Now in B.LAIR_QT: Library → "Import files...".</source>
+        <translation>Записано файлов тегов: %1 (новых тегов: %2). Теперь в B.LAIR_QT: «Библиотека» → «Импортировать файлы...».</translation>
+    </message>
+    <message>
+        <source>That is the folder under review. Choose a folder of B.LAIR_QT's library.</source>
+        <translation>Это просматриваемая папка. Выберите папку из библиотеки B.LAIR_QT.</translation>
+    </message>
+    <message>
+        <source>%1 reviewed pictures with their tags into:
+%2</source>
+        <translation>Просмотренные изображения (%1) вместе с тегами в:
+%2</translation>
+    </message>
+    <message>
+        <source>Move: the pictures leave this folder (on another disk: copied, checked, the originals to the trash). Copy: the originals stay as they are.</source>
+        <translation>Переместить: изображения уйдут из этой папки (на другом диске: скопированы, проверены, оригиналы в корзину). Копировать: оригиналы остаются как есть.</translation>
+    </message>
+    <message>
+        <source>Move</source>
+        <translation>Переместить</translation>
+    </message>
+    <message>
+        <source>Copy, keep the originals</source>
+        <translation>Копировать, сохранить оригиналы</translation>
+    </message>
+    <message>
+        <source>Another folder…</source>
+        <translation>Другая папка…</translation>
+    </message>
+    <message>
+        <source>Copied into %1: %2.</source>
+        <translation>Скопировано в %1: %2.</translation>
+    </message>
+    <message>
+        <source>Now in B.LAIR_QT: Library → "Import files..." and choose them there; they are indexed in place, with their tags.</source>
+        <translation>Теперь в B.LAIR_QT: «Библиотека» → «Импортировать файлы...» и выберите их там; они проиндексируются на месте, с тегами.</translation>
+    </message>
+    <message>
         <source>&lt;p&gt;The add-on is &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; by SmilingWolf, under the Apache-2.0 licence, trained on Danbooru's pictures. It knows Danbooru's tags (about 8,100 for what is drawn and 2,750 characters), not your own ones, and drawings rather than photographs. TALLY does not contain it: it downloads it (379 MB) from Hugging Face, a fixed version, and checks its SHA-256. It runs only here, on your pictures.&lt;/p&gt;</source>
         <translation>&lt;p&gt;Дополнение — это &lt;b&gt;wd-vit-tagger-v3&lt;/b&gt; от SmilingWolf, под лицензией Apache-2.0, обученное на изображениях Danbooru. Оно знает теги Danbooru (около 8100 для нарисованного и 2750 персонажей), а не ваши собственные, и скорее рисунки, чем фотографии. TALLY его не содержит: скачивает (379 МБ) с Hugging Face, в фиксированной версии, и проверяет SHA-256. Работает только здесь, на ваших изображениях.&lt;/p&gt;</translation>
     </message>
@@ -419,16 +461,8 @@ Without a library, the WD14 add-on can suggest Danbooru's tags on its own: WD14 
         <translation>Уже с файлом тегов: %1. Его содержимое остаётся, новые теги добавляются.</translation>
     </message>
     <message>
-        <source>Tags files written: %1 (new tags: %2).</source>
-        <translation>Записано файлов тегов: %1 (новых тегов: %2).</translation>
-    </message>
-    <message>
         <source>Not written:</source>
         <translation>Не записано:</translation>
-    </message>
-    <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
-        <translation>Теперь в B.LAIR_QT: вкладка «Библиотека» → «Импортировать файлы...» и выберите эти изображения (или перетащите папку на библиотеку). Импорт прочитает с ними файлы тегов.</translation>
     </message>
     <message>
         <source>Move to B.LAIR_QT's folder</source>
@@ -445,14 +479,6 @@ Without a library, the WD14 add-on can suggest Danbooru's tags on its own: WD14 
     <message>
         <source>Folder in B.LAIR_QT's library</source>
         <translation>Папка в библиотеке B.LAIR_QT</translation>
-    </message>
-    <message>
-        <source>Move %1 pictures with their tags into %2?</source>
-        <translation>Переместить изображения (%1) вместе с тегами в %2?</translation>
-    </message>
-    <message>
-        <source>They leave %1: moved, or on another disk copied, checked and the originals put in the trash.</source>
-        <translation>Они уйдут из %1: перемещены, а на другом диске скопированы, проверены, а оригиналы отправлены в корзину.</translation>
     </message>
     <message>
         <source>Left here, already in B.LAIR_QT's library: %1.</source>
@@ -477,10 +503,6 @@ Without a library, the WD14 add-on can suggest Danbooru's tags on its own: WD14 
     <message>
         <source>Not moved:</source>
         <translation>Не перемещено:</translation>
-    </message>
-    <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose them in that folder. Pictures inside its folder are indexed where they are, with their tags, not copied.</source>
-        <translation>Теперь в B.LAIR_QT: вкладка «Библиотека» → «Импортировать файлы...» и выберите их в той папке. Изображения внутри его папки индексируются на месте, с тегами, без копирования.</translation>
     </message>
 </context>
 <context>

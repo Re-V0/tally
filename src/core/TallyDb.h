@@ -61,6 +61,10 @@ public:
 
     // A picture moved: its vectors follow it, its review is over.
     void moved(const QString &from, const QString &to, qint64 size, qint64 mtime);
+    // A picture copied: the copy gets the original's vectors and WD14's tags.
+    void copied(const QString &from, const QString &to, qint64 size, qint64 mtime);
+
+    enum : int { Copied = 4 };   // a Status: copied into B.LAIR_QT's folder, the original kept
 
     void begin();
     void commit();

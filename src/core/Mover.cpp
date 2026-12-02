@@ -16,6 +16,22 @@
 
 namespace Mover {
 
+namespace {
+
+bool systemTrash(const QString &path)
+{
+    return QFile::moveToTrash(path);
+}
+
+bool (*g_trash)(const QString &) = systemTrash;
+
+} // namespace
+
+void setTrash(bool (*trash)(const QString &path))
+{
+    g_trash = trash ? trash : systemTrash;
+}
+
 QString freeName(const QString &folder, const QString &fileName)
 {
     const QDir dir(folder);
@@ -35,8 +51,9 @@ QString freeName(const QString &folder, const QString &fileName)
     }
 }
 
-Result move(const QString &path, const QString &folder, const QStringList &tags)
+Result move(const QString &path, const QString &folder, const QStringList &tags, Mode mode)
 {
+    const bool keep = mode == Mode::Copy;
     Result r;
     const QFileInfo source(path);
     if (!source.isFile()) {
@@ -65,7 +82,9 @@ Result move(const QString &path, const QString &folder, const QStringList &tags)
         }
         r.ok = true;
         r.newPath = QFileInfo(same).canonicalFilePath();
-        if (!QFile::moveToTrash(path)) {
+        if (keep)
+            return r;
+        if (!g_trash(path)) {
             r.originalLeft = true;
             return r;
         }
@@ -75,7 +94,7 @@ Result move(const QString &path, const QString &folder, const QStringList &tags)
 
     const QString target = freeName(folder, source.fileName());
 
-    bool renamed = QFile::rename(path, target);
+    bool renamed = !keep && QFile::rename(path, target);
     if (!renamed) {
         // Another filesystem: a copy, checked, before anything is removed.
         const QByteArray md5 = Preprocess::md5Of(path);
@@ -97,7 +116,9 @@ Result move(const QString &path, const QString &folder, const QStringList &tags)
     }
     r.ok = true;
     r.newPath = QFileInfo(target).canonicalFilePath();
-    if (!renamed && !QFile::moveToTrash(path)) {
+    if (keep)
+        return r;
+    if (!renamed && !g_trash(path)) {
         r.originalLeft = true;
         return r;   // the old tags file stays with the original
     }

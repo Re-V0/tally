@@ -30,6 +30,7 @@ public:
     };
 
     explicit Download(QVector<File> files, QObject *parent = nullptr);
+    ~Download() override;
     void start();
     void cancel();
 

@@ -57,6 +57,8 @@ std::vector<float> near(int axis, float off)
 
 } // namespace
 
+static int s_trashed = 0;
+
 class TestCore : public QObject
 {
     Q_OBJECT
@@ -97,6 +99,16 @@ private slots:
         QCOMPARE(f.readAll(), QByteArray("cat"));
     }
 
+    void initTestCase()
+    {
+        // Originals "sent to the trash" are only counted, not put into the
+        // user's real trash.
+        Mover::setTrash([](const QString &path) {
+            ++s_trashed;
+            return QFile::remove(path);
+        });
+    }
+
     void movingTakesTheTagsAlong()
     {
         QTemporaryDir dir;
@@ -127,6 +139,25 @@ private slots:
         QCOMPARE(s.newPath, r.newPath);
         QCOMPARE(Sidecar::read(r.newPath), (QStringList{"old", "cat", "more"}));
         QCOMPARE(QDir(library).entryList(QDir::Files).size(), 2);
+        QCOMPARE(s_trashed, 1);
+        QVERIFY(!QFile::exists(again));
+
+        // Keeping the original: a checked copy with the tags; the original and
+        // its own tags file stay.
+        const QString kept = picture(dir.filePath(QStringLiteral("from/pies.png")), Qt::blue);
+        writeFile(Sidecar::pathFor(kept), "mine");
+        const Mover::Result c = Mover::move(kept, library, {QStringLiteral("dog")}, Mover::Mode::Copy);
+        QVERIFY2(c.ok, qPrintable(c.error));
+        QVERIFY(QFile::exists(kept));
+        QCOMPARE(Sidecar::read(kept), QStringList{"mine"});
+        QCOMPARE(Preprocess::md5Of(c.newPath), Preprocess::md5Of(kept));
+        QCOMPARE(Sidecar::read(c.newPath), (QStringList{"mine", "dog"}));
+        // Copied again: the very same file there gets the tags, no second copy.
+        const Mover::Result c2 = Mover::move(kept, library, {QStringLiteral("brown")}, Mover::Mode::Copy);
+        QVERIFY(c2.ok);
+        QCOMPARE(c2.newPath, c.newPath);
+        QVERIFY(QFile::exists(kept));
+        QCOMPARE(Sidecar::read(c.newPath), (QStringList{"mine", "dog", "brown"}));
 
         // Into its own folder, or a file that is not there: nothing happens.
         QVERIFY(!Mover::move(r.newPath, library, {}).ok);
@@ -398,6 +429,10 @@ private slots:
         QVERIFY(wd[QStringLiteral("/w")].tags[1].character);
         QCOMPARE(wd[QStringLiteral("/w")].tags[0].probability, 0.5f);
         QVERIFY(wd[QStringLiteral("/v")].tags.isEmpty());
+        db.copied(QStringLiteral("/w"), QStringLiteral("/w2"), 7, 8);
+        QCOMPARE(db.wd14(QStringLiteral("wd"))[QStringLiteral("/w2")].tags.size(), 2);
+        QCOMPARE(db.wd14(QStringLiteral("wd"))[QStringLiteral("/w2")].size, qint64(7));
+        QVERIFY(db.wd14(QStringLiteral("wd")).contains(QStringLiteral("/w")));
         const auto vectors = db.vectors(QStringLiteral("m"));
         QCOMPARE(vectors.size(), 1);
         QCOMPARE(vectors[QStringLiteral("/p")].values, (std::vector<float>{1.f, 2.f, 3.f}));

@@ -54,6 +54,11 @@ private:
     void onProgress(const QString &what, int done, int total);
     void onFailed(const QString &message);
     void setBusy(bool busy);
+    // A job for the engine (learning, a folder): counted, so that the end of
+    // one does not end the wait for the next.
+    void queued();
+    bool jobDone();
+    void onWd14Ready(const QVector<QPair<QString, QVector<Wd14Tag>>> &tags);
 
     void showCurrent();
     void showPreview();
@@ -87,6 +92,8 @@ private:
     QObject *m_download = nullptr;
     QString m_folder;
     bool m_busy = false;
+    bool m_background = false;   // WD14 still at work, the pictures are there
+    int m_pending = 0;
     bool m_filling = false;
     QCache<QString, QPixmap> m_thumbs{300};
 
@@ -94,6 +101,7 @@ private:
     QAction *m_learnAction = nullptr;
     QAction *m_saveAction = nullptr;
     QAction *m_moveAction = nullptr;
+    QAction *m_wd14Action = nullptr;
     QSlider *m_threshold = nullptr;
     QSlider *m_confident = nullptr;
     QLabel *m_thresholdLabel = nullptr;

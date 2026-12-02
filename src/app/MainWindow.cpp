@@ -101,9 +101,22 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_engine, &Engine::scanned, this, &MainWindow::onScanned);
     connect(m_engine, &Engine::failed, this, &MainWindow::onFailed);
     connect(m_engine, &Engine::notice, this, [this](const QString &message) { m_status->setText(message); });
+    connect(m_engine, &Engine::wd14Ready, this, &MainWindow::onWd14Ready);
+    connect(m_engine, &Engine::picturesRead, this, [this](const QString &, int) {
+        // WD14 may go on for a while: the pictures can be reviewed, written
+        // and moved meanwhile.
+        if (m_pending == 1) {
+            m_background = true;
+            setBusy(false);
+        }
+    });
     connect(m_engine, &Engine::scanFinished, this, [this](const QString &, int pictures) {
-        setBusy(false);
-        m_status->setText(pictures < 0 ? tr("Stopped.") : tr("Pictures in the folder: %1").arg(pictures));
+        const bool idle = jobDone();
+        if (idle) {
+            m_background = false;
+            setBusy(false);
+            m_status->setText(pictures < 0 ? tr("Stopped.") : tr("Pictures in the folder: %1").arg(pictures));
+        }
         updateCounts();
     });
     m_thread->start();
@@ -146,7 +159,7 @@ void MainWindow::buildUi()
     m_learnAction->setShortcut(QKeySequence::Refresh);
     m_learnAction->setToolTip(tr("Read the library again: for pictures added to it or tags changed (F5)"));
     bar->addAction(tr("Settings…"), this, &MainWindow::openSettings);
-    bar->addAction(tr("WD14 add-on…"), this, &MainWindow::editWd14);
+    m_wd14Action = bar->addAction(tr("WD14 add-on…"), this, &MainWindow::editWd14);
 
     // Theme and language: TALLY's own, the system's, or B.LAIR_QT's.
     auto *look = new QToolButton(this);
@@ -210,6 +223,7 @@ void MainWindow::buildUi()
     m_saveAction->setShortcut(QKeySequence::Save);
     m_saveAction->setToolTip(tr("Write the accepted tags of the reviewed pictures next to them, for B.LAIR_QT's import (Ctrl+S)"));
     m_moveAction = bar->addAction(tr("Move to B.LAIR_QT's folder…"), this, &MainWindow::addToBlairqt);
+    m_moveAction->setShortcut(QKeySequence(Qt::CTRL | Qt::Key_M));
     m_moveAction->setToolTip(tr("Move the reviewed pictures with their tags into B.LAIR_QT's folder and take them out of "
                                 "this one; B.LAIR_QT's import then indexes them where they are, without a copy"));
 
@@ -360,10 +374,41 @@ void MainWindow::setBusy(bool busy)
     m_learnAction->setEnabled(!busy);
     m_saveAction->setEnabled(!busy);
     m_moveAction->setEnabled(!busy);
-    m_progress->setVisible(busy);
-    m_stop->setVisible(busy);
-    if (!busy)
+    m_wd14Action->setEnabled(!busy);
+    m_progress->setVisible(busy || m_background);
+    m_stop->setVisible(busy || m_background);
+    if (!busy && !m_background)
         m_progress->setRange(0, 1);
+}
+
+void MainWindow::queued()
+{
+    // Work in the background (WD14) gives way to the new job.
+    if (m_background)
+        m_engine->cancel();
+    ++m_pending;
+    setBusy(true);
+}
+
+bool MainWindow::jobDone()
+{
+    m_pending = std::max(0, m_pending - 1);
+    return m_pending == 0;
+}
+
+void MainWindow::onWd14Ready(const QVector<QPair<QString, QVector<Wd14Tag>>> &tags)
+{
+    const int current = currentRow();
+    bool showCurrentAgain = false;
+    for (const auto &[path, list] : tags) {
+        const int row = m_model->rowOf(path);
+        if (row < 0)
+            continue;
+        m_model->setWd14(row, list, confident());
+        showCurrentAgain |= row == current;
+    }
+    if (showCurrentAgain)
+        fillTags();
 }
 
 void MainWindow::startLearning()
@@ -389,14 +434,16 @@ void MainWindow::startLearning()
     options.neighbours = s.value(QStringLiteral("guess/neighbours"), 10).toInt();
     options.wd14 = wd14On();
     sendWd14ToEngine();
-    setBusy(true);
+    queued();
     QMetaObject::invokeMethod(m_engine, [engine = m_engine, options] { engine->learn(options); }, Qt::QueuedConnection);
 }
 
 void MainWindow::onLearnt(std::shared_ptr<const TagModel> model, const QVector<TagModel::Trial> &trials,
                           const Engine::LearnReport &report)
 {
-    setBusy(false);
+    const bool idle = jobDone();
+    if (idle)
+        setBusy(false);
     m_tagModel = std::move(model);
     m_trials = trials;
     m_wd14Samples = report.wd14Samples;
@@ -430,8 +477,10 @@ void MainWindow::onLearnt(std::shared_ptr<const TagModel> model, const QVector<T
     } else if (report.pictures == 0) {
         m_status->setText(tr("No tagged library yet: the suggestions come from WD14 alone."));
     }
-    if (m_rescanAfterLearning && !m_folder.isEmpty()) {
-        m_rescanAfterLearning = false;
+    if (!idle)
+        return;
+    const bool rescan = std::exchange(m_rescanAfterLearning, false);
+    if (rescan && !m_folder.isEmpty()) {
         openFolder(m_folder);
     } else if (m_folder.isEmpty()) {
         const QString last = QSettings().value(kLastFolder).toString();
@@ -454,13 +503,13 @@ void MainWindow::onScanned(const QVector<Engine::Scanned> &batch)
         it.md5 = s.md5;
         it.vector = s.vector;
         it.error = s.error;
-        it.wd14 = s.wd14;
         const auto r = reviews.constFind(s.path);
         if (r != reviews.cend()) {
             it.status = r->status;
             it.accepted = QSet<QString>(r->accepted.begin(), r->accepted.end());
             it.rejected = QSet<QString>(r->rejected.begin(), r->rejected.end());
             it.started = true;
+            it.touched = true;
         }
         items.append(std::move(it));
     }
@@ -480,6 +529,9 @@ void MainWindow::onProgress(const QString &what, int done, int total)
 
 void MainWindow::onFailed(const QString &message)
 {
+    if (!jobDone())
+        return;   // a newer job is under way
+    m_background = false;
     setBusy(false);
     m_status->setText(message);
     if (message != tr("Stopped."))
@@ -503,8 +555,8 @@ void MainWindow::openFolder(const QString &folder)
     setWindowTitle(QDir::toNativeSeparators(folder));
     m_model->clear();
     showCurrent();
-    setBusy(true);
     sendWd14ToEngine();
+    queued();
     QMetaObject::invokeMethod(m_engine, [engine = m_engine, folder] { engine->scan(folder); }, Qt::QueuedConnection);
 }
 
@@ -721,6 +773,7 @@ void MainWindow::onTagChanged(QListWidgetItem *item)
     ReviewModel::Item &it = m_model->item(row);
     const QString tag = item->data(Qt::UserRole).toString();
     it.started = true;
+    it.touched = true;
     if (item->checkState() == Qt::Checked) {
         it.accepted.insert(tag);
         it.rejected.remove(tag);
@@ -743,6 +796,7 @@ void MainWindow::addTag()
     for (int row : selectedRows()) {
         ReviewModel::Item &it = m_model->item(row);
         m_model->start(it, confident());
+        it.touched = true;
         it.accepted.insert(tag);
         it.rejected.remove(tag);
         if (it.status == TallyDb::Written || it.status == TallyDb::Skipped)
@@ -761,7 +815,7 @@ void MainWindow::markDone()
         return;
     ReviewModel::Item &it = m_model->item(row);
     m_model->start(it, confident());
-    if (it.status != TallyDb::Written)
+    if (it.status != TallyDb::Written && it.status != TallyDb::Copied)
         it.status = TallyDb::Reviewed;
     store(row);
     updateCounts();
@@ -860,6 +914,7 @@ void MainWindow::updateCounts()
         case TallyDb::Reviewed: ++reviewed; break;
         case TallyDb::Written: ++written; break;
         case TallyDb::Skipped: ++skipped; break;
+        case TallyDb::Copied: ++written; break;
         default: break;
         }
     }
@@ -909,13 +964,12 @@ void MainWindow::saveTags()
         store(row);
     }
     updateCounts();
-    QString report = tr("Tags files written: %1 (new tags: %2).").arg(written).arg(tags);
+    m_status->setText(tr("Tags files written: %1 (new tags: %2). Now in B.LAIR_QT: Library → \"Import files...\".")
+                          .arg(written)
+                          .arg(tags));
     if (!errors.isEmpty())
-        report += QStringLiteral("\n\n") + tr("Not written:") + QLatin1Char('\n') + errors.mid(0, 20).join(QLatin1Char('\n'));
-    report += QStringLiteral("\n\n")
-              + tr("Now in B.LAIR_QT: the Library tab → \"Import files...\" and choose these pictures (or drop the "
-                   "folder onto the library). The import reads the tags files with them.");
-    QMessageBox::information(this, tr("Write tags files"), report);
+        QMessageBox::warning(this, tr("Write tags files"),
+                             tr("Not written:") + QLatin1Char('\n') + errors.mid(0, 20).join(QLatin1Char('\n')));
 }
 
 void MainWindow::addToBlairqt()
@@ -937,73 +991,118 @@ void MainWindow::addToBlairqt()
         rows.append(i);
     }
     if (rows.isEmpty()) {
-        QMessageBox::information(this, tr("Move to B.LAIR_QT's folder"),
-                                 inLibrary ? tr("The reviewed pictures are in B.LAIR_QT's library already.")
-                                           : tr("No reviewed picture with tags to move. Mark pictures done (Done ▶) first."));
+        m_status->setText(inLibrary ? tr("The reviewed pictures are in B.LAIR_QT's library already.")
+                                    : tr("No reviewed picture with tags to move. Mark pictures done (Done ▶) first."));
         return;
     }
 
+    // The folder of the last time, else B.LAIR_QT's own: no folder dialog
+    // unless asked for.
     const QString root = Paths::blairqtDownloadDir();
     QSettings s;
-    QString start = s.value(QStringLiteral("move/lastFolder")).toString();
-    if (start.isEmpty() || !QFileInfo(start).isDir())
-        start = root.isEmpty() ? QDir::homePath() : root;
-    const QString folder = QFileDialog::getExistingDirectory(this, tr("Folder in B.LAIR_QT's library"), start);
-    if (folder.isEmpty())
+    QString folder = s.value(QStringLiteral("move/lastFolder")).toString();
+    if (folder.isEmpty() || !QFileInfo(folder).isDir())
+        folder = root;
+    const QString here = QFileInfo(m_folder).canonicalFilePath();
+    const auto pick = [&] {
+        const QString chosen = QFileDialog::getExistingDirectory(this, tr("Folder in B.LAIR_QT's library"),
+                                                                 folder.isEmpty() ? QDir::homePath() : folder);
+        if (!chosen.isEmpty())
+            folder = chosen;
+        return !chosen.isEmpty();
+    };
+    if ((folder.isEmpty() || QFileInfo(folder).canonicalFilePath() == here) && !pick())
         return;
-    s.setValue(QStringLiteral("move/lastFolder"), folder);
 
+    bool keep = s.value(QStringLiteral("move/keep"), false).toBool();
     const QString canonicalRoot = root.isEmpty() ? QString() : QFileInfo(root).canonicalFilePath();
-    const QString canonicalFolder = QFileInfo(folder).canonicalFilePath();
-    const bool insideLibrary = !canonicalRoot.isEmpty()
-                               && (canonicalFolder == canonicalRoot || canonicalFolder.startsWith(canonicalRoot + QLatin1Char('/')));
-    QString question = tr("Move %1 pictures with their tags into %2?").arg(rows.size()).arg(QDir::toNativeSeparators(folder));
-    question += QStringLiteral("\n\n") + tr("They leave %1: moved, or on another disk copied, checked and the originals put in the trash.")
-                                            .arg(QDir::toNativeSeparators(m_folder));
-    if (inLibrary)
-        question += QLatin1Char('\n') + tr("Left here, already in B.LAIR_QT's library: %1.").arg(inLibrary);
-    if (!insideLibrary)
-        question += QStringLiteral("\n\n") + (root.isEmpty()
-            ? tr("B.LAIR_QT's folder is unknown here (no download folder in its settings).")
-            : tr("This folder is not inside B.LAIR_QT's folder (%1): its import will copy the pictures there instead of indexing them in place.")
-                  .arg(QDir::toNativeSeparators(root)));
-    if (QMessageBox::question(this, tr("Move to B.LAIR_QT's folder"), question) != QMessageBox::Yes)
-        return;
+    for (;;) {
+        const QString canonicalFolder = QFileInfo(folder).canonicalFilePath();
+        if (canonicalFolder == here) {
+            QMessageBox::information(this, tr("Move to B.LAIR_QT's folder"),
+                                     tr("That is the folder under review. Choose a folder of B.LAIR_QT's library."));
+            if (!pick())
+                return;
+            continue;
+        }
+        const bool insideLibrary = !canonicalRoot.isEmpty()
+                                   && (canonicalFolder == canonicalRoot
+                                       || canonicalFolder.startsWith(canonicalRoot + QLatin1Char('/')));
+        QString text = tr("%1 reviewed pictures with their tags into:\n%2")
+                           .arg(rows.size())
+                           .arg(QDir::toNativeSeparators(folder));
+        if (inLibrary)
+            text += QStringLiteral("\n\n") + tr("Left here, already in B.LAIR_QT's library: %1.").arg(inLibrary);
+        if (!insideLibrary)
+            text += QStringLiteral("\n\n") + (root.isEmpty()
+                ? tr("B.LAIR_QT's folder is unknown here (no download folder in its settings).")
+                : tr("This folder is not inside B.LAIR_QT's folder (%1): its import will copy the pictures there instead of indexing them in place.")
+                      .arg(QDir::toNativeSeparators(root)));
+        QMessageBox box(QMessageBox::Question, tr("Move to B.LAIR_QT's folder"), text, QMessageBox::NoButton, this);
+        box.setInformativeText(tr("Move: the pictures leave this folder (on another disk: copied, checked, the "
+                                  "originals to the trash). Copy: the originals stay as they are."));
+        QPushButton *move = box.addButton(tr("Move"), QMessageBox::AcceptRole);
+        QPushButton *copy = box.addButton(tr("Copy, keep the originals"), QMessageBox::AcceptRole);
+        QPushButton *other = box.addButton(tr("Another folder…"), QMessageBox::ActionRole);
+        box.addButton(QMessageBox::Cancel);
+        box.setDefaultButton(keep ? copy : move);
+        box.exec();
+        if (box.clickedButton() == other) {
+            pick();
+            continue;
+        }
+        if (box.clickedButton() != move && box.clickedButton() != copy)
+            return;
+        keep = box.clickedButton() == copy;
+        break;
+    }
+    s.setValue(QStringLiteral("move/lastFolder"), folder);
+    s.setValue(QStringLiteral("move/keep"), keep);
 
-    int moved = 0, left = 0;
+    int done = 0, left = 0;
     QStringList errors;
     for (auto it = rows.crbegin(); it != rows.crend(); ++it) {
         const int row = *it;
         const ReviewModel::Item &item = m_model->item(row);
-        const Mover::Result r = Mover::move(item.path, folder, ordered(item));
+        const Mover::Result r = Mover::move(item.path, folder, ordered(item), keep ? Mover::Mode::Copy : Mover::Mode::Move);
         if (!r.ok) {
             errors.append(QStringLiteral("%1: %2").arg(QDir::toNativeSeparators(item.path), r.error));
             continue;
         }
-        ++moved;
-        if (r.originalLeft) {
-            ++left;
-            m_model->item(row).status = TallyDb::Written;
+        ++done;
+        const QFileInfo fi(r.newPath);
+        if (keep) {
+            m_db->copied(item.path, r.newPath, fi.size(), fi.lastModified().toMSecsSinceEpoch());
+            m_model->item(row).status = TallyDb::Copied;
             store(row);
             continue;
         }
-        const QFileInfo fi(r.newPath);
+        if (r.originalLeft) {
+            ++left;
+            m_model->item(row).status = TallyDb::Copied;
+            store(row);
+            continue;
+        }
         m_db->moved(item.path, r.newPath, fi.size(), fi.lastModified().toMSecsSinceEpoch());
         m_model->remove(row);
     }
     updateCounts();
     showCurrent();
 
-    QString report = tr("Moved into %1: %2.").arg(QDir::toNativeSeparators(folder)).arg(moved);
-    if (left)
-        report += QLatin1Char('\n') + tr("Copied, but the original could not go to the trash, so it is still here: %1.").arg(left);
-    if (!errors.isEmpty())
-        report += QStringLiteral("\n\n") + tr("Not moved:") + QLatin1Char('\n') + errors.mid(0, 20).join(QLatin1Char('\n'));
-    if (moved)
-        report += QStringLiteral("\n\n")
-                  + tr("Now in B.LAIR_QT: the Library tab → \"Import files...\" and choose them in that folder. "
-                       "Pictures inside its folder are indexed where they are, with their tags, not copied.");
-    QMessageBox::information(this, tr("Move to B.LAIR_QT's folder"), report);
+    m_status->setText((keep ? tr("Copied into %1: %2.") : tr("Moved into %1: %2."))
+                          .arg(QDir::toNativeSeparators(folder))
+                          .arg(done)
+                      + QLatin1Char(' ') + tr("Now in B.LAIR_QT: Library → \"Import files...\" and choose them there; "
+                                              "they are indexed in place, with their tags."));
+    if (left || !errors.isEmpty()) {
+        QString report;
+        if (left)
+            report += tr("Copied, but the original could not go to the trash, so it is still here: %1.").arg(left);
+        if (!errors.isEmpty())
+            report += (report.isEmpty() ? QString() : QStringLiteral("\n\n")) + tr("Not moved:") + QLatin1Char('\n')
+                      + errors.mid(0, 20).join(QLatin1Char('\n'));
+        QMessageBox::warning(this, tr("Move to B.LAIR_QT's folder"), report);
+    }
 }
 
 bool MainWindow::wd14On() const

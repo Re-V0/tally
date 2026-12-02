@@ -20,6 +20,19 @@ Download::Download(QVector<File> files, QObject *parent)
 {
 }
 
+Download::~Download()
+{
+    // Closed in the middle: no half file is left behind.
+    if (m_reply) {
+        m_reply->disconnect(this);
+        m_reply->abort();
+    }
+    if (m_out.isOpen()) {
+        m_out.close();
+        m_out.remove();
+    }
+}
+
 void Download::start()
 {
     m_current = -1;
@@ -84,13 +97,13 @@ void Download::next()
             return;
         }
         m_out.close();
-        const File &f = m_files[m_current];
-        if (m_hash.result().toHex() != f.sha256) {
-            fail(tr("%1 does not match its checksum; it was deleted.").arg(f.url.fileName()));
+        const File &file = m_files[m_current];
+        if (m_hash.result().toHex() != file.sha256) {
+            fail(tr("%1 does not match its checksum; it was deleted.").arg(file.url.fileName()));
             return;
         }
-        QFile::remove(f.target);
-        if (!m_out.rename(f.target)) {
+        QFile::remove(file.target);
+        if (!m_out.rename(file.target)) {
             fail(m_out.errorString());
             return;
         }

@@ -17,7 +17,7 @@ Point it at a folder, go through the suggestions, accept what fits. The accepted
 - Tick, untick, add tags by hand with completion from your library's tags; bulk accept for many pictures at once.
 - Never overwrites a tags file: new tags are added to what is there.
 - Warns about pictures already in the library (same file): the import would skip them or add a second copy.
-- Or moves the reviewed pictures with their tags straight into B.LAIR_QT's folder, taking them out of where they were (a move, or a checked copy with the original sent to the trash). B.LAIR_QT's import then indexes them where they are, without a copy.
+- Or puts the reviewed pictures with their tags straight into B.LAIR_QT's folder (Ctrl+M): moved, or copied with the originals kept. A move on another disk is a checked copy with the original sent to the trash, never deleted outright. B.LAIR_QT's import then indexes them where they are, without a copy. The folder is remembered, so it is one dialog.
 - Review progress is kept, so you can stop and come back.
 - EN, PL, DE, DA, RU; B.LAIR_QT's themes.
 
