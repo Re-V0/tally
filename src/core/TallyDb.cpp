@@ -32,6 +32,13 @@ std::vector<float> fromBlob(const QByteArray &blob)
 
 const QChar kSep = QLatin1Char(' ');
 
+// An empty list joins to a null QString, which SQLite gets as NULL: the
+// NOT NULL columns refuse it, and the row is lost.
+QString text(const QString &s)
+{
+    return s.isNull() ? QStringLiteral("") : s;
+}
+
 } // namespace
 
 TallyDb::TallyDb(const QString &path)
@@ -101,9 +108,10 @@ void TallyDb::putVector(const QString &path, const QString &model, const Vector 
     q.addBindValue(model);
     q.addBindValue(vector.size);
     q.addBindValue(vector.mtime);
-    q.addBindValue(QString::fromLatin1(vector.md5));
+    q.addBindValue(text(QString::fromLatin1(vector.md5)));
     q.addBindValue(toBlob(vector.values));
-    q.exec();
+    if (!q.exec())
+        qWarning("TALLY: cannot keep the vector of %s: %s", qPrintable(path), qPrintable(q.lastError().text()));
 }
 
 QHash<QString, TallyDb::Review> TallyDb::reviews(const QStringList &paths) const
@@ -112,7 +120,8 @@ QHash<QString, TallyDb::Review> TallyDb::reviews(const QStringList &paths) const
     QSqlQuery q(QSqlDatabase::database(m_connection));
     q.prepare(QStringLiteral("SELECT status, accepted, rejected FROM review WHERE path = ?"));
     for (const QString &path : paths) {
-        q.addBindValue(path);
+        // The one placeholder, bound anew for each picture.
+        q.bindValue(0, path);
         if (q.exec() && q.next()) {
             Review r;
             r.status = q.value(0).toInt();
@@ -132,10 +141,11 @@ void TallyDb::putReview(const QString &path, const Review &review)
                              " VALUES (?, ?, ?, ?, ?)"));
     q.addBindValue(path);
     q.addBindValue(review.status);
-    q.addBindValue(review.accepted.join(kSep));
-    q.addBindValue(review.rejected.join(kSep));
+    q.addBindValue(text(review.accepted.join(kSep)));
+    q.addBindValue(text(review.rejected.join(kSep)));
     q.addBindValue(QDateTime::currentDateTimeUtc().toString(Qt::ISODate));
-    q.exec();
+    if (!q.exec())
+        qWarning("TALLY: cannot keep the review of %s: %s", qPrintable(path), qPrintable(q.lastError().text()));
 }
 
 void TallyDb::begin()

@@ -284,13 +284,22 @@ private slots:
             db.commit();
             db.putReview(QStringLiteral("/p"), {TallyDb::Reviewed, {"a", "b"}, {"c"}});
         }
+        {
+            // Reading the reviews of several pictures, then writing.
+            TallyDb db(path);
+            QCOMPARE(db.reviews({QStringLiteral("/x"), QStringLiteral("/y"), QStringLiteral("/p")}).size(), 1);
+            // Nothing accepted or rejected: still kept.
+            db.putReview(QStringLiteral("/x"), {TallyDb::Skipped, {}, {}});
+            db.putReview(QStringLiteral("/y"), {TallyDb::Written, {"t"}, {}});
+        }
         TallyDb db(path);
+        QCOMPARE(db.reviews({QStringLiteral("/x"), QStringLiteral("/y")}).size(), 2);
         const auto vectors = db.vectors(QStringLiteral("m"));
         QCOMPARE(vectors.size(), 1);
         QCOMPARE(vectors[QStringLiteral("/p")].values, (std::vector<float>{1.f, 2.f, 3.f}));
         QCOMPARE(vectors[QStringLiteral("/p")].md5, QByteArray("abc"));
         QVERIFY(db.vectors(QStringLiteral("other")).isEmpty());
-        const auto reviews = db.reviews({QStringLiteral("/p"), QStringLiteral("/q")});
+        const auto reviews = db.reviews({QStringLiteral("/q"), QStringLiteral("/p")});
         QCOMPARE(reviews.size(), 1);
         QCOMPARE(reviews[QStringLiteral("/p")].status, int(TallyDb::Reviewed));
         QCOMPARE(reviews[QStringLiteral("/p")].accepted, (QStringList{"a", "b"}));
