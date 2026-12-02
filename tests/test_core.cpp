@@ -5,6 +5,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include "Mover.h"
 #include "Preprocess.h"
 #include "Sidecar.h"
 #include "Sources.h"
@@ -93,6 +94,43 @@ private slots:
         QFile f(Sidecar::pathFor(image));
         QVERIFY(f.open(QIODevice::ReadOnly));
         QCOMPARE(f.readAll(), QByteArray("cat"));
+    }
+
+    void movingTakesTheTagsAlong()
+    {
+        QTemporaryDir dir;
+        QDir(dir.path()).mkpath(QStringLiteral("from"));
+        QDir(dir.path()).mkpath(QStringLiteral("library"));
+        const QString from = picture(dir.filePath(QStringLiteral("from/kot.png")));
+        writeFile(Sidecar::pathFor(from), "old");
+        const QByteArray md5 = Preprocess::md5Of(from);
+        // The name is taken in the library, and so is " (2)" by a tags file alone.
+        picture(dir.filePath(QStringLiteral("library/kot.png")), Qt::green);
+        writeFile(Sidecar::pathFor(dir.filePath(QStringLiteral("library/kot (2).png"))), "stale");
+
+        const QString library = dir.filePath(QStringLiteral("library"));
+        const Mover::Result r = Mover::move(from, library, {QStringLiteral("cat"), QStringLiteral("old")});
+        QVERIFY2(r.ok, qPrintable(r.error));
+        QVERIFY(!r.originalLeft);
+        QCOMPARE(QFileInfo(r.newPath).fileName(), QStringLiteral("kot (3).png"));
+        QCOMPARE(Preprocess::md5Of(r.newPath), md5);
+        QCOMPARE(Sidecar::read(r.newPath), (QStringList{"old", "cat"}));
+        QVERIFY(!QFile::exists(from));
+        QVERIFY(!QFile::exists(Sidecar::pathFor(from)));
+
+        // The same bytes under the same name: tags to that file, no second copy.
+        const QString again = picture(dir.filePath(QStringLiteral("from/kot (3).png")));
+        QCOMPARE(Preprocess::md5Of(again), md5);
+        const Mover::Result s = Mover::move(again, library, {QStringLiteral("more")});
+        QVERIFY2(s.ok, qPrintable(s.error));
+        QCOMPARE(s.newPath, r.newPath);
+        QCOMPARE(Sidecar::read(r.newPath), (QStringList{"old", "cat", "more"}));
+        QCOMPARE(QDir(library).entryList(QDir::Files).size(), 2);
+
+        // Into its own folder, or a file that is not there: nothing happens.
+        QVERIFY(!Mover::move(r.newPath, library, {}).ok);
+        QVERIFY(QFile::exists(r.newPath));
+        QVERIFY(!Mover::move(from, library, {}).ok);
     }
 
     void metaTagsAreNotUsable()

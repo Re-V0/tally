@@ -10,6 +10,7 @@
 #include <QDir>
 #include <QFile>
 #include <QFileInfo>
+#include <QSettings>
 #include <QStandardPaths>
 
 namespace Paths {
@@ -50,6 +51,12 @@ QString blairqtSettings()
                         + QStringLiteral("/blairqt/blairqt.conf");
     const QString flatpak = QDir::homePath() + QStringLiteral("/.var/app/io.gitlab.re_v0.blairqt/config/blairqt/blairqt.conf");
     return !QFile::exists(own) && QFile::exists(flatpak) ? flatpak : own;
+}
+
+QString blairqtDownloadDir()
+{
+    const QString dir = QSettings(blairqtSettings(), QSettings::IniFormat).value(QStringLiteral("downloadDir")).toString();
+    return dir.isEmpty() ? QString() : QDir::cleanPath(dir);
 }
 
 QString cacheDatabase()

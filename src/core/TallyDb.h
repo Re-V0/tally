@@ -47,6 +47,9 @@ public:
     QHash<QString, Review> reviews(const QStringList &paths) const;
     void putReview(const QString &path, const Review &review);
 
+    // A picture moved: its vectors follow it, its review is over.
+    void moved(const QString &from, const QString &to, qint64 size, qint64 mtime);
+
     void begin();
     void commit();
 

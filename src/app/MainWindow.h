@@ -42,6 +42,7 @@ private:
     void chooseFolder();
     void openSettings();
     void saveTags();
+    void addToBlairqt();
 
     void onLearnt(std::shared_ptr<const TagModel> model, const QVector<TagModel::Trial> &trials,
                   const Engine::LearnReport &report);
@@ -85,6 +86,7 @@ private:
     QAction *m_openAction = nullptr;
     QAction *m_learnAction = nullptr;
     QAction *m_saveAction = nullptr;
+    QAction *m_moveAction = nullptr;
     QSlider *m_threshold = nullptr;
     QSlider *m_confident = nullptr;
     QLabel *m_thresholdLabel = nullptr;

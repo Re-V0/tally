@@ -19,6 +19,9 @@ QString blairqtLibrary();
 // (or where B.LAIR_QT keeps them on this system).
 QString blairqtTheme();
 QString blairqtSettings();
+// B.LAIR_QT's download folder (its library's root), from its settings; empty
+// when it has none.
+QString blairqtDownloadDir();
 
 // TALLY's cache database (vectors, review progress).
 QString cacheDatabase();

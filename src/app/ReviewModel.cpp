@@ -68,6 +68,13 @@ void ReviewModel::changed(int row)
     emit dataChanged(i, i);
 }
 
+void ReviewModel::remove(int row)
+{
+    beginRemoveRows({}, row, row);
+    m_items.removeAt(row);
+    endRemoveRows();
+}
+
 void ReviewModel::setTagModel(std::shared_ptr<const TagModel> model)
 {
     m_model = std::move(model);

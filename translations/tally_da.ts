@@ -110,6 +110,14 @@
         <translation>Skriv de godkendte tags for de gennemsete billeder ved siden af dem, til import i B.LAIR_QT (Ctrl+S)</translation>
     </message>
     <message>
+        <source>Move to B.LAIR_QT's folder…</source>
+        <translation>Flyt til B.LAIR_QTs mappe…</translation>
+    </message>
+    <message>
+        <source>Move the reviewed pictures with their tags into B.LAIR_QT's folder and take them out of this one; B.LAIR_QT's import then indexes them where they are, without a copy</source>
+        <translation>Flyt de gennemsete billeder med deres tags til B.LAIR_QTs mappe og tag dem ud af denne; B.LAIR_QTs import indekserer dem så, hvor de ligger, uden kopi</translation>
+    </message>
+    <message>
         <source>Show from %1%</source>
         <translation>Vis fra %1%</translation>
     </message>
@@ -306,6 +314,58 @@ og start TALLY igen. tools/export_clip_onnx.py laver den ud fra OpenAIs ViT-B-32
     <message>
         <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
         <translation>Nu i B.LAIR_QT: fanen Bibliotek → „Importér filer...“ og vælg disse billeder (eller slip mappen på biblioteket). Importen læser tag-filerne med.</translation>
+    </message>
+    <message>
+        <source>Move to B.LAIR_QT's folder</source>
+        <translation>Flyt til B.LAIR_QTs mappe</translation>
+    </message>
+    <message>
+        <source>The reviewed pictures are in B.LAIR_QT's library already.</source>
+        <translation>De gennemsete billeder er allerede i B.LAIR_QTs bibliotek.</translation>
+    </message>
+    <message>
+        <source>No reviewed picture with tags to move. Mark pictures done (Done ▶) first.</source>
+        <translation>Intet gennemset billede med tags at flytte. Markér først billeder som færdige (Færdig ▶).</translation>
+    </message>
+    <message>
+        <source>Folder in B.LAIR_QT's library</source>
+        <translation>Mappe i B.LAIR_QTs bibliotek</translation>
+    </message>
+    <message>
+        <source>Move %1 pictures with their tags into %2?</source>
+        <translation>Flyt billeder (%1) med deres tags til %2?</translation>
+    </message>
+    <message>
+        <source>They leave %1: moved, or on another disk copied, checked and the originals put in the trash.</source>
+        <translation>De forlader %1: flyttet, eller på et andet drev kopieret, tjekket og originalerne lagt i papirkurven.</translation>
+    </message>
+    <message>
+        <source>Left here, already in B.LAIR_QT's library: %1.</source>
+        <translation>Bliver her, allerede i B.LAIR_QTs bibliotek: %1.</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's folder is unknown here (no download folder in its settings).</source>
+        <translation>B.LAIR_QTs mappe er ukendt her (ingen downloadmappe i dets indstillinger).</translation>
+    </message>
+    <message>
+        <source>This folder is not inside B.LAIR_QT's folder (%1): its import will copy the pictures there instead of indexing them in place.</source>
+        <translation>Denne mappe ligger ikke i B.LAIR_QTs mappe (%1): dets import kopierer billederne derhen i stedet for at indeksere dem på stedet.</translation>
+    </message>
+    <message>
+        <source>Moved into %1: %2.</source>
+        <translation>Flyttet til %1: %2.</translation>
+    </message>
+    <message>
+        <source>Copied, but the original could not go to the trash, so it is still here: %1.</source>
+        <translation>Kopieret, men originalen kunne ikke lægges i papirkurven, så den er her stadig: %1.</translation>
+    </message>
+    <message>
+        <source>Not moved:</source>
+        <translation>Ikke flyttet:</translation>
+    </message>
+    <message>
+        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose them in that folder. Pictures inside its folder are indexed where they are, with their tags, not copied.</source>
+        <translation>Nu i B.LAIR_QT: fanen Bibliotek → „Importér filer...“ og vælg dem i den mappe. Billeder i dets mappe indekseres, hvor de ligger, med deres tags, uden kopi.</translation>
     </message>
 </context>
 <context>

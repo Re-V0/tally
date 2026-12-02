@@ -148,6 +148,23 @@ void TallyDb::putReview(const QString &path, const Review &review)
         qWarning("TALLY: cannot keep the review of %s: %s", qPrintable(path), qPrintable(q.lastError().text()));
 }
 
+void TallyDb::moved(const QString &from, const QString &to, qint64 size, qint64 mtime)
+{
+    QSqlDatabase db = QSqlDatabase::database(m_connection);
+    QSqlQuery q(db);
+    q.prepare(QStringLiteral("UPDATE OR REPLACE vectors SET path = ?, size = ?, mtime = ? WHERE path = ?"));
+    q.addBindValue(to);
+    q.addBindValue(size);
+    q.addBindValue(mtime);
+    q.addBindValue(from);
+    if (!q.exec())
+        qWarning("TALLY: cannot move the vector of %s: %s", qPrintable(from), qPrintable(q.lastError().text()));
+    QSqlQuery d(db);
+    d.prepare(QStringLiteral("DELETE FROM review WHERE path = ?"));
+    d.addBindValue(from);
+    d.exec();
+}
+
 void TallyDb::begin()
 {
     QSqlDatabase::database(m_connection).transaction();

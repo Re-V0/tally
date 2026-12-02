@@ -51,6 +51,7 @@ public:
     const Item &item(int row) const { return m_items[row]; }
     int size() const { return int(m_items.size()); }
     void changed(int row);
+    void remove(int row);
 
     // Guesses for every picture from this model (none without one).
     void setTagModel(std::shared_ptr<const TagModel> model);
