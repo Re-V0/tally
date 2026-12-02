@@ -7,6 +7,7 @@ project(tally VERSION 0.1.0 LANGUAGES CXX)
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_AUTOMOC ON)
+set(CMAKE_AUTORCC ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
 option(TALLY_BUILD_APP "Build the program (needs ONNX Runtime)" ON)
@@ -25,7 +26,6 @@ add_library(tally_core STATIC
     src/core/TallyDb.cpp src/core/TallyDb.h
 )
 target_include_directories(tally_core PUBLIC src/core)
-target_compile_definitions(tally_core PRIVATE TALLY_SOURCE_DIR="${CMAKE_SOURCE_DIR}")
 target_link_libraries(tally_core PUBLIC Qt6::Core Qt6::Gui Qt6::Sql)
 
 if(TALLY_BUILD_APP)
@@ -54,18 +54,25 @@ if(TALLY_BUILD_APP)
 
     qt_add_executable(tally
         src/app/main.cpp
+        src/app/Appearance.cpp src/app/Appearance.h
         src/app/MainWindow.cpp src/app/MainWindow.h
         src/app/ReviewModel.cpp src/app/ReviewModel.h
         src/app/SettingsDialog.cpp src/app/SettingsDialog.h
+        data/tally.qrc
     )
     target_link_libraries(tally PRIVATE tally_engine Qt6::Widgets)
     target_compile_definitions(tally PRIVATE TALLY_VERSION="${PROJECT_VERSION}")
 
-    qt_add_translations(tally TS_FILES translations/tally_pl.ts LUPDATE_OPTIONS -no-obsolete
+    qt_add_translations(tally TS_FILES translations/tally_pl.ts translations/tally_de.ts
+                        translations/tally_da.ts translations/tally_ru.ts LUPDATE_OPTIONS -no-obsolete
                         QM_FILES_OUTPUT_VARIABLE TALLY_QM)
     install(TARGETS tally RUNTIME DESTINATION bin)
     install(FILES ${TALLY_QM} DESTINATION share/tally/translations)
     install(FILES packaging/io.github.re_v0.Tally.desktop DESTINATION share/applications)
+    install(FILES data/icons/hicolor/scalable/apps/io.github.re_v0.Tally.svg
+            DESTINATION share/icons/hicolor/scalable/apps)
+    install(FILES README.md NOTICE.md DESTINATION share/doc/tally)
+    install(FILES LICENSES/MIT-OpenAI-CLIP.txt DESTINATION share/licenses/tally)
 endif()
 
 if(TALLY_BUILD_TESTS)

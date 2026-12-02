@@ -15,6 +15,11 @@ namespace Paths {
 // the first that exists. Empty when there is none.
 QString blairqtLibrary();
 
+// B.LAIR_QT's theme file and settings, next to whichever library is found
+// (or where B.LAIR_QT keeps them on this system).
+QString blairqtTheme();
+QString blairqtSettings();
+
 // TALLY's cache database (vectors, review progress).
 QString cacheDatabase();
 

@@ -7,6 +7,7 @@
 
 #include "MainWindow.h"
 
+#include "Appearance.h"
 #include "Paths.h"
 #include "Preprocess.h"
 #include "SettingsDialog.h"
@@ -14,6 +15,7 @@
 #include "TagFilter.h"
 
 #include <QAction>
+#include <QActionGroup>
 #include <QApplication>
 #include <QCloseEvent>
 #include <QCompleter>
@@ -28,6 +30,7 @@
 #include <QListView>
 #include <QListWidget>
 #include <QLocale>
+#include <QMenu>
 #include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
@@ -40,6 +43,7 @@
 #include <QThread>
 #include <QTimer>
 #include <QToolBar>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 #include <algorithm>
@@ -139,6 +143,43 @@ void MainWindow::buildUi()
     m_learnAction->setShortcut(QKeySequence::Refresh);
     m_learnAction->setToolTip(tr("Read the library again: for pictures added to it or tags changed (F5)"));
     bar->addAction(tr("Settings…"), this, &MainWindow::openSettings);
+
+    // Theme and language: TALLY's own, the system's, or B.LAIR_QT's.
+    auto *look = new QToolButton(this);
+    look->setText(tr("Appearance"));
+    look->setPopupMode(QToolButton::InstantPopup);
+    auto *lookMenu = new QMenu(look);
+    look->setMenu(lookMenu);
+    bar->addWidget(look);
+    QMenu *themes = lookMenu->addMenu(tr("Theme"));
+    auto *themeGroup = new QActionGroup(themes);
+    auto addTheme = [themes, themeGroup](const QString &code, const QString &name) {
+        QAction *a = themes->addAction(name, [code] { Appearance::setTheme(code); });
+        a->setCheckable(true);
+        a->setChecked(code == Appearance::theme());
+        themeGroup->addAction(a);
+    };
+    addTheme(QString(), tr("As the system"));
+    addTheme(Appearance::kAsBlairqt, tr("As B.LAIR_QT"));
+    themes->addSeparator();
+    for (const QString &name : Appearance::themeNames())
+        addTheme(name, name);
+    QMenu *languages = lookMenu->addMenu(tr("Language"));
+    auto *languageGroup = new QActionGroup(languages);
+    auto addLanguage = [this, languages, languageGroup](const QString &code, const QString &name) {
+        QAction *a = languages->addAction(name, this, [this, code] {
+            Appearance::setLanguage(code);
+            QMessageBox::information(this, tr("Language"), tr("The language changes when TALLY starts again."));
+        });
+        a->setCheckable(true);
+        a->setChecked(code == Appearance::language());
+        languageGroup->addAction(a);
+    };
+    addLanguage(QString(), tr("As the system"));
+    addLanguage(Appearance::kAsBlairqt, tr("As B.LAIR_QT"));
+    languages->addSeparator();
+    for (const auto &[code, name] : Appearance::languages())
+        addLanguage(code, name);
     bar->addSeparator();
 
     auto slider = [&](int value, QLabel *&label, const QString &tip) {
@@ -818,7 +859,7 @@ void MainWindow::saveTags()
     if (!errors.isEmpty())
         report += QStringLiteral("\n\n") + tr("Not written:") + QLatin1Char('\n') + errors.mid(0, 20).join(QLatin1Char('\n'));
     report += QStringLiteral("\n\n")
-              + tr("Now in B.LAIR_QT: the Library tab → \"Import files…\" and choose these pictures (or drop the "
+              + tr("Now in B.LAIR_QT: the Library tab → \"Import files...\" and choose these pictures (or drop the "
                    "folder onto the library). The import reads the tags files with them.");
     QMessageBox::information(this, tr("Write tags files"), report);
 }

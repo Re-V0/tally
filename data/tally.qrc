@@ -1,0 +1,6 @@
+<RCC>
+    <qresource prefix="/">
+        <file alias="io.github.re_v0.Tally.svg">icons/hicolor/scalable/apps/io.github.re_v0.Tally.svg</file>
+        <file>curated_themes.json</file>
+    </qresource>
+</RCC>

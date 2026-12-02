@@ -1,0 +1,370 @@
+<?xml version='1.0' encoding='utf-8'?>
+<TS version="2.1" language="da_DK">
+<context>
+    <name>Engine</name>
+    <message>
+        <source>Cannot open TALLY's database %1: %2</source>
+        <translation>Kan ikke åbne TALLYs database %1: %2</translation>
+    </message>
+    <message>
+        <source>The CLIP model is missing.</source>
+        <translation>CLIP-modellen mangler.</translation>
+    </message>
+    <message>
+        <source>Cannot load the CLIP model %1: %2</source>
+        <translation>Kan ikke indlæse CLIP-modellen %1: %2</translation>
+    </message>
+    <message>
+        <source>Looking through %1</source>
+        <translation>Gennemser %1</translation>
+    </message>
+    <message>
+        <source>Learning from the library</source>
+        <translation>Lærer af biblioteket</translation>
+    </message>
+    <message>
+        <source>Stopped.</source>
+        <translation>Stoppet.</translation>
+    </message>
+    <message>
+        <source>Measuring the guesses</source>
+        <translation>Måler forslagene</translation>
+    </message>
+    <message>
+        <source>Reading the pictures</source>
+        <translation>Læser billederne</translation>
+    </message>
+    <message>
+        <source>Cannot read this picture.</source>
+        <translation>Kan ikke læse dette billede.</translation>
+    </message>
+</context>
+<context>
+    <name>MainWindow</name>
+    <message>
+        <source>Stopped.</source>
+        <translation>Stoppet.</translation>
+    </message>
+    <message>
+        <source>Pictures in the folder: %1</source>
+        <translation>Billeder i mappen: %1</translation>
+    </message>
+    <message>
+        <source>Main</source>
+        <translation>Hoved</translation>
+    </message>
+    <message>
+        <source>Open folder…</source>
+        <translation>Åbn mappe…</translation>
+    </message>
+    <message>
+        <source>Learn again</source>
+        <translation>Lær igen</translation>
+    </message>
+    <message>
+        <source>Read the library again: for pictures added to it or tags changed (F5)</source>
+        <translation>Læs biblioteket igen: efter nye billeder eller ændrede tags (F5)</translation>
+    </message>
+    <message>
+        <source>Settings…</source>
+        <translation>Indstillinger…</translation>
+    </message>
+    <message>
+        <source>Appearance</source>
+        <translation>Udseende</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Tema</translation>
+    </message>
+    <message>
+        <source>As the system</source>
+        <translation>Som systemet</translation>
+    </message>
+    <message>
+        <source>As B.LAIR_QT</source>
+        <translation>Som B.LAIR_QT</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Sprog</translation>
+    </message>
+    <message>
+        <source>The language changes when TALLY starts again.</source>
+        <translation>Sproget skifter, når TALLY starter igen.</translation>
+    </message>
+    <message>
+        <source>Tags are shown when at least this share of the similar pictures has them.</source>
+        <translation>Et tag vises, når mindst denne andel af de lignende billeder har det.</translation>
+    </message>
+    <message>
+        <source>Tags this sure are ticked already when you first look at a picture.</source>
+        <translation>Så sikre tags er allerede afkrydset, første gang du ser et billede.</translation>
+    </message>
+    <message>
+        <source>Write tags files…</source>
+        <translation>Skriv tag-filer…</translation>
+    </message>
+    <message>
+        <source>Write the accepted tags of the reviewed pictures next to them, for B.LAIR_QT's import (Ctrl+S)</source>
+        <translation>Skriv de godkendte tags for de gennemsete billeder ved siden af dem, til import i B.LAIR_QT (Ctrl+S)</translation>
+    </message>
+    <message>
+        <source>Show from %1%</source>
+        <translation>Vis fra %1%</translation>
+    </message>
+    <message>
+        <source>Tick from %1%</source>
+        <translation>Afkryds fra %1%</translation>
+    </message>
+    <message>
+        <source>Accept the ticked tags of the selected pictures</source>
+        <translation>Godkend de afkrydsede tags for de valgte billeder</translation>
+    </message>
+    <message>
+        <source>Marks every selected picture reviewed with the tags that are sure enough (Tick from).</source>
+        <translation>Markerer hvert valgt billede som gennemset med de tags, der er sikre nok („Afkryds fra“).</translation>
+    </message>
+    <message>
+        <source>Tags (ticked ones are written):</source>
+        <translation>Tags (de afkrydsede skrives):</translation>
+    </message>
+    <message>
+        <source>Space ticks or unticks. Selecting a tag marks the similar pictures that have it.</source>
+        <translation>Mellemrum afkrydser eller fjerner. Et valgt tag markerer de lignende billeder, der har det.</translation>
+    </message>
+    <message>
+        <source>Add a tag (to every selected picture)…</source>
+        <translation>Tilføj et tag (til hvert valgt billede)…</translation>
+    </message>
+    <message>
+        <source>Add</source>
+        <translation>Tilføj</translation>
+    </message>
+    <message>
+        <source>The most similar pictures of your library:</source>
+        <translation>De mest lignende billeder i dit bibliotek:</translation>
+    </message>
+    <message>
+        <source>◀ Previous</source>
+        <translation>◀ Forrige</translation>
+    </message>
+    <message>
+        <source>Alt+Left</source>
+        <translation>Alt+Venstre</translation>
+    </message>
+    <message>
+        <source>Skip</source>
+        <translation>Spring over</translation>
+    </message>
+    <message>
+        <source>Leave this picture without tags (Ctrl+Shift+Enter)</source>
+        <translation>Lad dette billede være uden tags (Ctrl+Shift+Enter)</translation>
+    </message>
+    <message>
+        <source>Done ▶</source>
+        <translation>Færdig ▶</translation>
+    </message>
+    <message>
+        <source>Accept the ticked tags and go on (Ctrl+Enter)</source>
+        <translation>Godkend de afkrydsede tags og gå videre (Ctrl+Enter)</translation>
+    </message>
+    <message>
+        <source>Stop</source>
+        <translation>Stop</translation>
+    </message>
+    <message>
+        <source>The CLIP model is missing.</source>
+        <translation>CLIP-modellen mangler.</translation>
+    </message>
+    <message>
+        <source>CLIP model missing</source>
+        <translation>CLIP-model mangler</translation>
+    </message>
+    <message>
+        <source>TALLY compares pictures with OpenAI's CLIP, which it cannot find.
+
+Put %1 into:
+%2
+
+and start TALLY again. tools/export_clip_onnx.py makes it from OpenAI's ViT-B-32.pt.</source>
+        <translation>TALLY sammenligner billeder med OpenAIs CLIP, som det ikke kan finde.
+
+Læg %1 i:
+%2
+
+og start TALLY igen. tools/export_clip_onnx.py laver den ud fra OpenAIs ViT-B-32.pt.</translation>
+    </message>
+    <message>
+        <source>Nothing to learn from: choose B.LAIR_QT's library or folders in the settings.</source>
+        <translation>Intet at lære af: vælg B.LAIR_QTs bibliotek eller mapper i indstillingerne.</translation>
+    </message>
+    <message>
+        <source>Learnt from %1 tagged pictures (%2 of B.LAIR_QT, %3 from folders); %4 read now, the rest remembered.</source>
+        <translation>Lært af taggede billeder: %1 (fra B.LAIR_QT: %2, fra mapper: %3); læst nu: %4, resten var husket.</translation>
+    </message>
+    <message>
+        <source>Unreadable: %1.</source>
+        <translation>Ulæselige: %1.</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's library could not be read: %1</source>
+        <translation>B.LAIR_QTs bibliotek kunne ikke læses: %1</translation>
+    </message>
+    <message>
+        <source>Nothing to learn from</source>
+        <translation>Intet at lære af</translation>
+    </message>
+    <message>
+        <source>No tagged pictures were found. Check the settings: B.LAIR_QT's library or folders with tags files.</source>
+        <translation>Ingen taggede billeder fundet. Tjek indstillingerne: B.LAIR_QTs bibliotek eller mapper med tag-filer.</translation>
+    </message>
+    <message>
+        <source>Folder with pictures to tag</source>
+        <translation>Mappe med billeder, der skal tagges</translation>
+    </message>
+    <message>
+        <source>This picture cannot be read: %1</source>
+        <translation>Dette billede kan ikke læses: %1</translation>
+    </message>
+    <message>
+        <source>Still learning from the library…</source>
+        <translation>Lærer stadig af biblioteket…</translation>
+    </message>
+    <message>
+        <source>This file is already in B.LAIR_QT's library: importing it will not change its tags there.</source>
+        <translation>Denne fil er allerede i B.LAIR_QTs bibliotek: importen ændrer ikke dens tags der.</translation>
+    </message>
+    <message>
+        <source>The same file is already in B.LAIR_QT's library (imported from disk): the import will skip it. The tags below are that copy's.</source>
+        <translation>Den samme fil er allerede i B.LAIR_QTs bibliotek (importeret fra disken): importen springer den over. Taggene nedenfor er den kopis.</translation>
+    </message>
+    <message>
+        <source>The same file is already in B.LAIR_QT's library, downloaded from %1: importing it adds a second copy. The tags below are that copy's.</source>
+        <translation>Den samme fil er allerede i B.LAIR_QTs bibliotek, hentet fra %1: importen tilføjer en kopi mere. Taggene nedenfor er den kopis.</translation>
+    </message>
+    <message>
+        <source>The same file in the library has it.</source>
+        <translation>Den samme fil i biblioteket har det.</translation>
+    </message>
+    <message>
+        <source>%1 of the %2 most similar pictures have it.</source>
+        <translation>%1 af de %2 mest lignende billeder har det.</translation>
+    </message>
+    <message>
+        <source>%1   (added)</source>
+        <translation>%1   (tilføjet)</translation>
+    </message>
+    <message>
+        <source>No tag is sure enough. Lower "Show from" or add tags by hand.</source>
+        <translation>Intet tag er sikkert nok. Sænk „Vis fra“ eller tilføj tags i hånden.</translation>
+    </message>
+    <message>
+        <source>Marked reviewed: %1</source>
+        <translation>Markeret som gennemset: %1</translation>
+    </message>
+    <message>
+        <source>Learning from your library…</source>
+        <translation>Lærer af dit bibliotek…</translation>
+    </message>
+    <message>
+        <source>Too few tagged pictures to measure how good the guesses are.</source>
+        <translation>For få taggede billeder til at måle, hvor gode forslagene er.</translation>
+    </message>
+    <message>
+        <source>Tried on %1 pictures of your library at "Show from" %2%: %3% of the shown tags right, %4% of their tags found, %5 tags per picture.</source>
+        <translation>Afprøvet på billeder fra dit bibliotek (%1) ved „Vis fra“ %2%: %3% af de viste tags rigtige, %4% af deres tags fundet, %5 tags pr. billede.</translation>
+    </message>
+    <message>
+        <source>%1 pictures · %2 reviewed, not written · %3 written · %4 skipped</source>
+        <translation>Billeder: %1 · gennemset, ikke skrevet: %2 · skrevet: %3 · sprunget over: %4</translation>
+    </message>
+    <message>
+        <source>Write tags files</source>
+        <translation>Skriv tag-filer</translation>
+    </message>
+    <message>
+        <source>No reviewed picture with tags waits to be written. Mark pictures done (Done ▶) first.</source>
+        <translation>Intet gennemset billede med tags venter på at blive skrevet. Markér først billeder som færdige (Færdig ▶).</translation>
+    </message>
+    <message>
+        <source>Write tags files for %1 reviewed pictures?</source>
+        <translation>Skriv tag-filer for gennemsete billeder (%1)?</translation>
+    </message>
+    <message>
+        <source>%1 of them have a tags file already: what is in it stays, the new tags are added.</source>
+        <translation>Har allerede en tag-fil: %1. Det, der står i den, bliver; de nye tags tilføjes.</translation>
+    </message>
+    <message>
+        <source>Tags files written: %1 (new tags: %2).</source>
+        <translation>Tag-filer skrevet: %1 (nye tags: %2).</translation>
+    </message>
+    <message>
+        <source>Not written:</source>
+        <translation>Ikke skrevet:</translation>
+    </message>
+    <message>
+        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
+        <translation>Nu i B.LAIR_QT: fanen Bibliotek → „Importér filer...“ og vælg disse billeder (eller slip mappen på biblioteket). Importen læser tag-filerne med.</translation>
+    </message>
+</context>
+<context>
+    <name>SettingsDialog</name>
+    <message>
+        <source>Settings</source>
+        <translation>Indstillinger</translation>
+    </message>
+    <message>
+        <source>Learn from B.LAIR_QT's library (read only)</source>
+        <translation>Lær af B.LAIR_QTs bibliotek (kun læsning)</translation>
+    </message>
+    <message>
+        <source>library.sqlite3 of B.LAIR_QT</source>
+        <translation>library.sqlite3 fra B.LAIR_QT</translation>
+    </message>
+    <message>
+        <source>Choose…</source>
+        <translation>Vælg…</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's library</source>
+        <translation>B.LAIR_QTs bibliotek</translation>
+    </message>
+    <message>
+        <source>SQLite database (*.sqlite3 *.db);;All files (*)</source>
+        <translation>SQLite-database (*.sqlite3 *.db);;Alle filer (*)</translation>
+    </message>
+    <message>
+        <source>Also learn from these folders (pictures with B.LAIR_QT tags files):</source>
+        <translation>Lær også af disse mapper (billeder med B.LAIR_QT-tag-filer):</translation>
+    </message>
+    <message>
+        <source>Add folder…</source>
+        <translation>Tilføj mappe…</translation>
+    </message>
+    <message>
+        <source>Remove</source>
+        <translation>Fjern</translation>
+    </message>
+    <message>
+        <source>Folder to learn from</source>
+        <translation>Mappe at lære af</translation>
+    </message>
+    <message>
+        <source>How many of the most similar pictures of the library vote on the tags.</source>
+        <translation>Hvor mange af bibliotekets mest lignende billeder, der stemmer om taggene.</translation>
+    </message>
+    <message>
+        <source>Similar pictures that vote:</source>
+        <translation>Lignende billeder, der stemmer:</translation>
+    </message>
+    <message>
+        <source>Never suggest tags matching these patterns (one per line, regular expressions):</source>
+        <translation>Foreslå aldrig tags, der passer til disse mønstre (ét pr. linje, regulære udtryk):</translation>
+    </message>
+    <message>
+        <source>Default patterns</source>
+        <translation>Standardmønstre</translation>
+    </message>
+</context>
+</TS>

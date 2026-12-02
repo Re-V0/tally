@@ -9,6 +9,7 @@
 
 #include <QDir>
 #include <QFile>
+#include <QFileInfo>
 #include <QStandardPaths>
 
 namespace Paths {
@@ -35,6 +36,22 @@ QString blairqtLibrary()
     return {};
 }
 
+QString blairqtTheme()
+{
+    const QString library = blairqtLibrary();
+    const QString dir = library.isEmpty() ? genericData() + QStringLiteral("/blairqt/blairqt")
+                                          : QFileInfo(library).absolutePath();
+    return dir + QStringLiteral("/theme.json");
+}
+
+QString blairqtSettings()
+{
+    const QString own = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                        + QStringLiteral("/blairqt/blairqt.conf");
+    const QString flatpak = QDir::homePath() + QStringLiteral("/.var/app/io.gitlab.re_v0.blairqt/config/blairqt/blairqt.conf");
+    return !QFile::exists(own) && QFile::exists(flatpak) ? flatpak : own;
+}
+
 QString cacheDatabase()
 {
     const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation) + QStringLiteral("/tally");
@@ -53,8 +70,6 @@ QString clipModel()
     QStringList dirs{clipModelHome()};
     for (const QString &dir : QStandardPaths::standardLocations(QStandardPaths::GenericDataLocation))
         dirs.append(dir + QStringLiteral("/tally/models"));
-    // Next to the program, for a build that is not installed.
-    dirs.append(QStringLiteral(TALLY_SOURCE_DIR "/models"));
     for (const QString &dir : dirs) {
         const QString path = dir + QLatin1Char('/') + file;
         if (QFile::exists(path))

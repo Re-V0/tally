@@ -5,9 +5,11 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include "Appearance.h"
 #include "MainWindow.h"
 
 #include <QApplication>
+#include <QIcon>
 #include <QLibraryInfo>
 #include <QLocale>
 #include <QTranslator>
@@ -20,19 +22,24 @@ int main(int argc, char *argv[])
     QApplication::setApplicationDisplayName(QStringLiteral("TALLY"));
     QApplication::setApplicationVersion(QStringLiteral(TALLY_VERSION));
     QApplication::setDesktopFileName(QStringLiteral("io.github.re_v0.Tally"));
+    QApplication::setWindowIcon(QIcon::fromTheme(QStringLiteral("io.github.re_v0.Tally"),
+                                                 QIcon(QStringLiteral(":/io.github.re_v0.Tally.svg"))));
 
-    // TALLY's own translation: installed, else built next to the program.
+    // The language chosen (or the system's, or B.LAIR_QT's): Qt's own texts
+    // and TALLY's, installed, else built next to the program.
+    const QLocale locale(Appearance::effectiveLanguage());
+    QLocale::setDefault(locale);
     QTranslator qt, own;
-    if (qt.load(QLocale(), QStringLiteral("qtbase"), QStringLiteral("_"),
-                QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
+    if (qt.load(locale, QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
         QApplication::installTranslator(&qt);
     for (const QString &dir : {QApplication::applicationDirPath() + QStringLiteral("/../share/tally/translations"),
                                QApplication::applicationDirPath()}) {
-        if (own.load(QLocale(), QStringLiteral("tally"), QStringLiteral("_"), dir)) {
+        if (own.load(locale, QStringLiteral("tally"), QStringLiteral("_"), dir)) {
             QApplication::installTranslator(&own);
             break;
         }
     }
+    Appearance::applyTheme();
 
     MainWindow window;
     window.show();

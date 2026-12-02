@@ -1,0 +1,35 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="128" height="128" viewBox="0 0 128 128">
+  <!-- Copyright (c) 2026 re-v0, MPL-2.0. TALLY: a cat keeping count of its hoard. -->
+  <rect width="128" height="128" fill="#050505"/>
+  <g fill="#f2f2f2" stroke="#050505" stroke-width="3" stroke-linejoin="round">
+    <polygon points="30,50 37,8 61,30"/>
+    <polygon points="98,50 91,8 67,30"/>
+    <g fill="#050505" stroke="none" opacity="0.18">
+      <polygon points="36,44 40,18 55,30"/>
+      <polygon points="92,44 88,18 73,30"/>
+    </g>
+    <ellipse cx="64" cy="50" rx="35" ry="28"/>
+  </g>
+  <!-- eyes on the count -->
+  <g fill="#050505">
+    <ellipse cx="50" cy="51" rx="4.5" ry="5.5"/>
+    <ellipse cx="78" cy="51" rx="4.5" ry="5.5"/>
+  </g>
+  <polygon points="60,60 68,60 64,65" fill="#050505"/>
+  <g stroke="#050505" stroke-width="2.4" stroke-linecap="round" fill="none">
+    <path d="M57,68 Q64,73 71,68"/>
+    <line x1="18" y1="56" x2="40" y2="55"/>
+    <line x1="20" y1="64" x2="40" y2="61"/>
+    <line x1="110" y1="56" x2="88" y2="55"/>
+    <line x1="108" y1="64" x2="88" y2="61"/>
+  </g>
+  <!-- the tally: four strokes and the fifth across -->
+  <g stroke="#f2f2f2" stroke-width="7" stroke-linecap="round">
+    <line x1="38" y1="88" x2="36" y2="120"/>
+    <line x1="54" y1="88" x2="52" y2="120"/>
+    <line x1="70" y1="88" x2="68" y2="120"/>
+    <line x1="86" y1="88" x2="84" y2="120"/>
+  </g>
+  <line x1="24" y1="115" x2="100" y2="92" stroke="#050505" stroke-width="13" stroke-linecap="round"/>
+  <line x1="24" y1="115" x2="100" y2="92" stroke="#f2f2f2" stroke-width="7" stroke-linecap="round"/>
+</svg>

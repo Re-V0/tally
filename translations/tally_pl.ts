@@ -70,6 +70,30 @@
         <translation>Ustawienia…</translation>
     </message>
     <message>
+        <source>Appearance</source>
+        <translation>Wygląd</translation>
+    </message>
+    <message>
+        <source>Theme</source>
+        <translation>Motyw</translation>
+    </message>
+    <message>
+        <source>As the system</source>
+        <translation>Jak w systemie</translation>
+    </message>
+    <message>
+        <source>As B.LAIR_QT</source>
+        <translation>Jak w B.LAIR_QT</translation>
+    </message>
+    <message>
+        <source>Language</source>
+        <translation>Język</translation>
+    </message>
+    <message>
+        <source>The language changes when TALLY starts again.</source>
+        <translation>Język zmieni się przy następnym uruchomieniu TALLY.</translation>
+    </message>
+    <message>
         <source>Tags are shown when at least this share of the similar pictures has them.</source>
         <translation>Tag jest pokazany, gdy ma go co najmniej taka część podobnych obrazków.</translation>
     </message>
@@ -280,7 +304,7 @@ i uruchom TALLY ponownie. Plik robi tools/export_clip_onnx.py z ViT-B-32.pt od O
         <translation>Niezapisane:</translation>
     </message>
     <message>
-        <source>Now in B.LAIR_QT: the Library tab → "Import files…" and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
+        <source>Now in B.LAIR_QT: the Library tab → "Import files..." and choose these pictures (or drop the folder onto the library). The import reads the tags files with them.</source>
         <translation>Teraz w B.LAIR_QT: zakładka Biblioteka → „Importuj pliki...” i wybierz te obrazki (albo upuść folder na bibliotekę). Import wczyta razem z nimi pliki z tagami.</translation>
     </message>
 </context>
