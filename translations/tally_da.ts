@@ -209,6 +209,38 @@
         <translation>Stop</translation>
     </message>
     <message>
+        <source>Also add them to B.LAIR_QT's library, with their tags (no import needed)</source>
+        <translation>Føj dem også til B.LAIR_QT's bibliotek, med deres tags (ingen import nødvendig)</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's library cannot be written to: %1
+
+Nothing was moved. Without "Also add them to B.LAIR_QT's library" the pictures can still be moved, for its "Import files...".</source>
+        <translation>Der kan ikke skrives til B.LAIR_QT's bibliotek: %1
+
+Intet blev flyttet. Uden „Føj dem også til B.LAIR_QT's bibliotek“ kan billederne stadig flyttes, til dets „Importér filer...“.</translation>
+    </message>
+    <message>
+        <source>Added to B.LAIR_QT's library: %1.</source>
+        <translation>Føjet til B.LAIR_QT's bibliotek: %1.</translation>
+    </message>
+    <message>
+        <source>New tags for pictures it had: %1.</source>
+        <translation>Nye tags til billeder, det allerede havde: %1.</translation>
+    </message>
+    <message>
+        <source>In it already: %1.</source>
+        <translation>Allerede i det: %1.</translation>
+    </message>
+    <message>
+        <source>A running B.LAIR_QT shows them after its next search in the Library tab.</source>
+        <translation>Et kørende B.LAIR_QT viser dem efter sin næste søgning under fanen Bibliotek.</translation>
+    </message>
+    <message>
+        <source>Moved, but not added to B.LAIR_QT's library (its "Import files..." can still do it):</source>
+        <translation>Flyttet, men ikke føjet til B.LAIR_QT's bibliotek (dets „Importér filer...“ kan stadig gøre det):</translation>
+    </message>
+    <message>
         <source>WD14</source>
         <translation>WD14</translation>
     </message>

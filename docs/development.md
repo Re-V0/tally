@@ -4,7 +4,7 @@
 
 | | |
 |---|---|
-| `src/core/` | everything that can be tested without a window: sources, tags files, the cache, CLIP's and WD14's preprocessing, guessing, mixing, moving, the support reminder |
+| `src/core/` | everything that can be tested without a window: sources, tags files, the cache, CLIP's and WD14's preprocessing, guessing, mixing, moving, adding to B.LAIR_QT's library, the support reminder |
 | `src/core/ClipEncoder`, `Wd14Tagger`, `Engine` | ONNX Runtime and the work on a thread of its own (`tally_engine`) |
 | `src/app/` | the window, its model and dialogs, downloads, themes and languages |
 | `tests/test_core.cpp` | the tests of `src/core/` (Qt Test), no ONNX Runtime needed |

@@ -85,9 +85,19 @@ first B.LAIR_QT's download folder from its settings. One dialog:
 - **Another folder…**.
 
 A picture whose very same file is there under the same name is not copied
-again: that one gets the tags. Then, in B.LAIR_QT, **Import files...** and
-choose them in that folder: a file inside B.LAIR_QT's folder is indexed where
-it lies, with its tags, not copied.
+again: that one gets the tags.
+
+When the folder is inside B.LAIR_QT's folder, the dialog also offers **Also
+add them to B.LAIR_QT's library, with their tags** (ticked, and remembered).
+TALLY then indexes each picture in B.LAIR_QT's library itself, the way
+B.LAIR_QT's **Import files...** would: no import needed. A picture the
+library has already gets only its new tags; the very same bytes imported from
+disk before are left alone. A running B.LAIR_QT shows them after its next
+search in the Library tab.
+
+Without it, in B.LAIR_QT: **Import files...** and choose them in that folder:
+a file inside B.LAIR_QT's folder is indexed where it lies, with its tags, not
+copied.
 
 Pictures already in B.LAIR_QT's library are left where they are.
 

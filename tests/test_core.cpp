@@ -5,6 +5,7 @@
 // License, v. 2.0. If a copy of the MPL was not distributed with this
 // file, You can obtain one at https://mozilla.org/MPL/2.0/.
 
+#include "BlairqtLibrary.h"
 #include "Mover.h"
 #include "Preprocess.h"
 #include "Sidecar.h"
@@ -221,6 +222,92 @@ private slots:
         QVERIFY(!QFile::exists(Sidecar::pathFor(from)));
         QCOMPARE(Preprocess::md5Of(r.newPath), md5);
         QCOMPARE(Sidecar::read(r.newPath), (QStringList{"old", "cat"}));
+    }
+
+    void addingToBlairqtsLibraryIsItsImport()
+    {
+        QTemporaryDir dir;
+        const QString database = dir.filePath(QStringLiteral("library.sqlite3"));
+        // No library there: none is made.
+        QVERIFY(!BlairqtLibrary(database).isOpen());
+        QVERIFY(!QFile::exists(database));
+
+        // B.LAIR_QT's schema 2, as its LibraryDatabase makes it.
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("blairqt-make"));
+            db.setDatabaseName(database);
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            QVERIFY(q.exec(QStringLiteral(
+                "CREATE TABLE posts (id INTEGER PRIMARY KEY AUTOINCREMENT, source TEXT NOT NULL,"
+                " post_id TEXT NOT NULL, file_path TEXT NOT NULL UNIQUE, file_url TEXT, preview_url TEXT,"
+                " rating TEXT, score INTEGER, width INTEGER, height INTEGER, source_url TEXT,"
+                " post_page_url TEXT, tags TEXT, downloaded_at TEXT NOT NULL)")));
+            QVERIFY(q.exec(QStringLiteral("CREATE TABLE post_tags (post_id INTEGER NOT NULL,"
+                                          " tag TEXT NOT NULL COLLATE NOCASE, PRIMARY KEY (tag, post_id)) WITHOUT ROWID")));
+            QVERIFY(q.exec(QStringLiteral("PRAGMA user_version = 1")));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("blairqt-make"));
+        {
+            // A schema TALLY does not know is not written to.
+            BlairqtLibrary old(database);
+            QVERIFY(!old.isOpen());
+            QVERIFY(old.error().contains(QStringLiteral("schema 1")));
+        }
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("blairqt-make"));
+            db.setDatabaseName(database);
+            QVERIFY(db.open());
+            QSqlQuery(db).exec(QStringLiteral("PRAGMA user_version = 2"));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("blairqt-make"));
+
+        const QString kot = picture(dir.filePath(QStringLiteral("kot.png")));
+        writeFile(Sidecar::pathFor(kot), "cat orange_fur cat");
+        const QString again = picture(dir.filePath(QStringLiteral("kot (2).png")));   // the same bytes
+        {
+            BlairqtLibrary library(database);
+            QVERIFY2(library.isOpen(), qPrintable(library.error()));
+            QString why;
+            QCOMPARE(library.add(kot, &why), BlairqtLibrary::Outcome::Added);
+            QCOMPARE(library.add(kot), BlairqtLibrary::Outcome::AlreadyThere);
+            writeFile(Sidecar::pathFor(kot), "cat orange_fur Cat sleeping");
+            QCOMPARE(library.add(kot), BlairqtLibrary::Outcome::TagsAdded);
+            // The very same bytes as a file from disk already there: skipped,
+            // as B.LAIR_QT's import skips it.
+            QCOMPARE(library.add(again), BlairqtLibrary::Outcome::AlreadyThere);
+            QCOMPARE(library.add(dir.filePath(QStringLiteral("none.png")), &why), BlairqtLibrary::Outcome::Failed);
+        }
+
+        // What B.LAIR_QT reads back.
+        const QVector<TaggedPicture> read = Sources::fromBlairqt(database);
+        QCOMPARE(read.size(), 1);
+        QCOMPARE(read[0].path, kot);
+        QCOMPARE(read[0].source, QStringLiteral("Local"));
+        QCOMPARE(read[0].tags, (QStringList{"cat", "orange_fur", "sleeping"}));
+        {
+            QSqlDatabase db = QSqlDatabase::addDatabase(QStringLiteral("QSQLITE"), QStringLiteral("blairqt-check"));
+            db.setDatabaseName(database);
+            QVERIFY(db.open());
+            QSqlQuery q(db);
+            QVERIFY(q.exec(QStringLiteral("SELECT post_id, width, height, score, rating IS NULL, file_url IS NULL"
+                                          " FROM posts")));
+            QVERIFY(q.next());
+            QCOMPARE(q.value(0).toByteArray(), Preprocess::md5Of(kot));
+            QCOMPARE(q.value(1).toInt(), 40);
+            QCOMPARE(q.value(2).toInt(), 30);
+            QCOMPARE(q.value(3).toInt(), 0);
+            QVERIFY(q.value(4).toBool() && q.value(5).toBool());
+            QVERIFY(q.exec(QStringLiteral("SELECT tag FROM post_tags ORDER BY tag")));
+            QStringList tags;
+            while (q.next())
+                tags.append(q.value(0).toString());
+            QCOMPARE(tags, (QStringList{"cat", "orange_fur", "sleeping"}));
+            db.close();
+        }
+        QSqlDatabase::removeDatabase(QStringLiteral("blairqt-check"));
     }
 
     void metaTagsAreNotUsable()

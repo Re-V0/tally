@@ -109,5 +109,23 @@ file or the new one, never half of one.
 | `review` | path, status (unseen, done, written, skipped, copied), accepted and rejected tags |
 
 Settings are in `~/.config/tally/tally.conf`; the models in
-`~/.local/share/tally/models/`. B.LAIR_QT's database is opened read-only
-(SQLite's `SQLITE_OPEN_READONLY`) and never written.
+`~/.local/share/tally/models/`. B.LAIR_QT's database is read read-only
+(SQLite's `SQLITE_OPEN_READONLY`); it is written only as below.
+
+## Into B.LAIR_QT's library
+
+With **Also add them to B.LAIR_QT's library** ticked when moving into its
+folder, TALLY writes what B.LAIR_QT's own import writes for a file inside its
+folder, and nothing else:
+
+- a row of `posts`: source `Local`, the file's MD5 as its id, its absolute
+  path, its size in pixels, the tags of its tags file, the time; the columns
+  of a site (URLs, rating, source page) empty, the score 0;
+- a row of `post_tags` for each tag.
+
+A file with a row already (by its path, as B.LAIR_QT's `hasFile()` matches
+it) gets only the tags it lacks, without regard to case; a file whose MD5 is
+that of a `Local` row whose file is still there is skipped, as B.LAIR_QT's
+import skips it. Each picture is one transaction. TALLY writes only to
+B.LAIR_QT's schema 2 (its `PRAGMA user_version`), never makes a database, and
+waits up to 10 s for a running B.LAIR_QT to finish its own writing.

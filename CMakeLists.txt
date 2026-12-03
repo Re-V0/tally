@@ -17,6 +17,7 @@ find_package(Qt6 6.4 REQUIRED COMPONENTS Core Gui Sql Concurrent)
 
 # --- the part without ONNX Runtime: sources, tags files, cache, guessing ---
 add_library(tally_core STATIC
+    src/core/BlairqtLibrary.cpp src/core/BlairqtLibrary.h
     src/core/Mover.cpp src/core/Mover.h
     src/core/Paths.cpp src/core/Paths.h
     src/core/Preprocess.cpp src/core/Preprocess.h

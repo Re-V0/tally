@@ -8,6 +8,7 @@
 #include "MainWindow.h"
 
 #include "Appearance.h"
+#include "BlairqtLibrary.h"
 #include "Download.h"
 #include "Paths.h"
 #include "Preprocess.h"
@@ -20,6 +21,7 @@
 #include <QAction>
 #include <QActionGroup>
 #include <QApplication>
+#include <QCheckBox>
 #include <QCloseEvent>
 #include <QCompleter>
 #include <QDesktopServices>
@@ -1054,6 +1056,10 @@ void MainWindow::addToBlairqt()
         return;
 
     bool keep = s.value(QStringLiteral("move/keep"), false).toBool();
+    // Into B.LAIR_QT's folder, the pictures can go into its library at once,
+    // as its own import would index them there.
+    const QString libraryDb = s.value(QStringLiteral("learn/blairqtDatabase"), Paths::blairqtLibrary()).toString();
+    bool addToLibrary = false;
     const QString canonicalRoot = root.isEmpty() ? QString() : QFileInfo(root).canonicalFilePath();
     for (;;) {
         const QString canonicalFolder = QFileInfo(folder).canonicalFilePath();
@@ -1085,7 +1091,16 @@ void MainWindow::addToBlairqt()
         QPushButton *other = box.addButton(tr("Another folder…"), QMessageBox::ActionRole);
         box.addButton(QMessageBox::Cancel);
         box.setDefaultButton(keep ? copy : move);
+        QCheckBox *add = nullptr;
+        if (insideLibrary && QFileInfo(libraryDb).isFile()) {
+            add = new QCheckBox(tr("Also add them to B.LAIR_QT's library, with their tags (no import needed)"));
+            add->setChecked(s.value(QStringLiteral("move/addToLibrary"), true).toBool());
+            box.setCheckBox(add);   // the box owns it
+        }
         box.exec();
+        addToLibrary = add && add->isChecked();
+        if (add && box.clickedButton() != other)
+            s.setValue(QStringLiteral("move/addToLibrary"), add->isChecked());
         if (box.clickedButton() == other) {
             pick();
             continue;
@@ -1098,8 +1113,22 @@ void MainWindow::addToBlairqt()
     s.setValue(QStringLiteral("move/lastFolder"), folder);
     s.setValue(QStringLiteral("move/keep"), keep);
 
+    std::unique_ptr<BlairqtLibrary> library;
+    if (addToLibrary) {
+        library = std::make_unique<BlairqtLibrary>(libraryDb);
+        if (!library->isOpen()) {
+            QMessageBox::warning(this, tr("Move to B.LAIR_QT's folder"),
+                                 tr("B.LAIR_QT's library cannot be written to: %1\n\nNothing was moved. Without "
+                                    "\"Also add them to B.LAIR_QT's library\" the pictures can still be moved, for "
+                                    "its \"Import files...\".")
+                                     .arg(library->error()));
+            return;
+        }
+    }
+
     int done = 0, left = 0;
-    QStringList errors;
+    int added = 0, tagsAdded = 0, already = 0;
+    QStringList errors, notAdded;
     for (auto it = rows.crbegin(); it != rows.crend(); ++it) {
         const int row = *it;
         const ReviewModel::Item &item = m_model->item(row);
@@ -1110,6 +1139,20 @@ void MainWindow::addToBlairqt()
         }
         ++done;
         const QFileInfo fi(r.newPath);
+        if (library) {
+            // The path as B.LAIR_QT's import would write it: in the folder
+            // as chosen, not through its symbolic links.
+            const QString indexed = QDir::cleanPath(QDir(folder).absoluteFilePath(fi.fileName()));
+            QString why;
+            switch (library->add(indexed, &why)) {
+            case BlairqtLibrary::Outcome::Added: ++added; break;
+            case BlairqtLibrary::Outcome::TagsAdded: ++tagsAdded; break;
+            case BlairqtLibrary::Outcome::AlreadyThere: ++already; break;
+            case BlairqtLibrary::Outcome::Failed:
+                notAdded.append(QStringLiteral("%1: %2").arg(QDir::toNativeSeparators(indexed), why));
+                break;
+            }
+        }
         if (keep) {
             m_db->copied(item.path, r.newPath, fi.size(), fi.lastModified().toMSecsSinceEpoch());
             m_model->item(row).status = TallyDb::Copied;
@@ -1128,18 +1171,33 @@ void MainWindow::addToBlairqt()
     updateCounts();
     showCurrent();
 
-    m_status->setText((keep ? tr("Copied into %1: %2.") : tr("Moved into %1: %2."))
-                          .arg(QDir::toNativeSeparators(folder))
-                          .arg(done)
-                      + QLatin1Char(' ') + tr("Now in B.LAIR_QT: Library → \"Import files...\" and choose them there; "
-                                              "they are indexed in place, with their tags."));
-    if (left || !errors.isEmpty()) {
+    const QString moved = (keep ? tr("Copied into %1: %2.") : tr("Moved into %1: %2."))
+                              .arg(QDir::toNativeSeparators(folder))
+                              .arg(done);
+    if (library) {
+        QString text = moved + QLatin1Char(' ') + tr("Added to B.LAIR_QT's library: %1.").arg(added);
+        if (tagsAdded)
+            text += QLatin1Char(' ') + tr("New tags for pictures it had: %1.").arg(tagsAdded);
+        if (already)
+            text += QLatin1Char(' ') + tr("In it already: %1.").arg(already);
+        text += QLatin1Char(' ') + tr("A running B.LAIR_QT shows them after its next search in the Library tab.");
+        m_status->setText(text);
+    } else {
+        m_status->setText(moved + QLatin1Char(' ')
+                          + tr("Now in B.LAIR_QT: Library → \"Import files...\" and choose them there; "
+                               "they are indexed in place, with their tags."));
+    }
+    if (left || !errors.isEmpty() || !notAdded.isEmpty()) {
         QString report;
         if (left)
             report += tr("Copied, but the original could not go to the trash, so it is still here: %1.").arg(left);
         if (!errors.isEmpty())
             report += (report.isEmpty() ? QString() : QStringLiteral("\n\n")) + tr("Not moved:") + QLatin1Char('\n')
                       + errors.mid(0, 20).join(QLatin1Char('\n'));
+        if (!notAdded.isEmpty())
+            report += (report.isEmpty() ? QString() : QStringLiteral("\n\n"))
+                      + tr("Moved, but not added to B.LAIR_QT's library (its \"Import files...\" can still do it):")
+                      + QLatin1Char('\n') + notAdded.mid(0, 20).join(QLatin1Char('\n'));
         QMessageBox::warning(this, tr("Move to B.LAIR_QT's folder"), report);
     }
 }

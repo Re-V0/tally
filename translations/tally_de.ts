@@ -209,6 +209,38 @@
         <translation>Anhalten</translation>
     </message>
     <message>
+        <source>Also add them to B.LAIR_QT's library, with their tags (no import needed)</source>
+        <translation>Auch in die Bibliothek von B.LAIR_QT aufnehmen, mit ihren Tags (kein Import nötig)</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's library cannot be written to: %1
+
+Nothing was moved. Without "Also add them to B.LAIR_QT's library" the pictures can still be moved, for its "Import files...".</source>
+        <translation>In die Bibliothek von B.LAIR_QT kann nicht geschrieben werden: %1
+
+Nichts wurde verschoben. Ohne „Auch in die Bibliothek von B.LAIR_QT aufnehmen“ lassen sich die Bilder trotzdem verschieben, für sein „Dateien importieren...“.</translation>
+    </message>
+    <message>
+        <source>Added to B.LAIR_QT's library: %1.</source>
+        <translation>In die Bibliothek von B.LAIR_QT aufgenommen: %1.</translation>
+    </message>
+    <message>
+        <source>New tags for pictures it had: %1.</source>
+        <translation>Neue Tags für Bilder, die sie schon hatte: %1.</translation>
+    </message>
+    <message>
+        <source>In it already: %1.</source>
+        <translation>Schon darin: %1.</translation>
+    </message>
+    <message>
+        <source>A running B.LAIR_QT shows them after its next search in the Library tab.</source>
+        <translation>Ein laufendes B.LAIR_QT zeigt sie nach seiner nächsten Suche im Reiter Bibliothek.</translation>
+    </message>
+    <message>
+        <source>Moved, but not added to B.LAIR_QT's library (its "Import files..." can still do it):</source>
+        <translation>Verschoben, aber nicht in die Bibliothek von B.LAIR_QT aufgenommen (sein „Dateien importieren...“ kann es noch):</translation>
+    </message>
+    <message>
         <source>WD14</source>
         <translation>WD14</translation>
     </message>

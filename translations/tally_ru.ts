@@ -209,6 +209,38 @@
         <translation>Остановить</translation>
     </message>
     <message>
+        <source>Also add them to B.LAIR_QT's library, with their tags (no import needed)</source>
+        <translation>Также добавить их в библиотеку B.LAIR_QT, с тегами (без импорта)</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's library cannot be written to: %1
+
+Nothing was moved. Without "Also add them to B.LAIR_QT's library" the pictures can still be moved, for its "Import files...".</source>
+        <translation>В библиотеку B.LAIR_QT нельзя записать: %1
+
+Ничего не перемещено. Без «Также добавить их в библиотеку B.LAIR_QT» изображения всё равно можно переместить для его «Импортировать файлы...».</translation>
+    </message>
+    <message>
+        <source>Added to B.LAIR_QT's library: %1.</source>
+        <translation>Добавлено в библиотеку B.LAIR_QT: %1.</translation>
+    </message>
+    <message>
+        <source>New tags for pictures it had: %1.</source>
+        <translation>Новые теги для изображений, которые в ней уже были: %1.</translation>
+    </message>
+    <message>
+        <source>In it already: %1.</source>
+        <translation>Уже в ней: %1.</translation>
+    </message>
+    <message>
+        <source>A running B.LAIR_QT shows them after its next search in the Library tab.</source>
+        <translation>Запущенный B.LAIR_QT покажет их после следующего поиска на вкладке «Библиотека».</translation>
+    </message>
+    <message>
+        <source>Moved, but not added to B.LAIR_QT's library (its "Import files..." can still do it):</source>
+        <translation>Перемещено, но не добавлено в библиотеку B.LAIR_QT (его «Импортировать файлы...» всё ещё может это сделать):</translation>
+    </message>
+    <message>
         <source>WD14</source>
         <translation>WD14</translation>
     </message>

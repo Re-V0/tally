@@ -209,6 +209,38 @@
         <translation>Zatrzymaj</translation>
     </message>
     <message>
+        <source>Also add them to B.LAIR_QT's library, with their tags (no import needed)</source>
+        <translation>Dodaj je też do biblioteki B.LAIR_QT, z tagami (bez importu)</translation>
+    </message>
+    <message>
+        <source>B.LAIR_QT's library cannot be written to: %1
+
+Nothing was moved. Without "Also add them to B.LAIR_QT's library" the pictures can still be moved, for its "Import files...".</source>
+        <translation>Nie można zapisać do biblioteki B.LAIR_QT: %1
+
+Nic nie zostało przeniesione. Bez „Dodaj je też do biblioteki B.LAIR_QT” obrazki można przenieść dla jego „Importuj pliki...”.</translation>
+    </message>
+    <message>
+        <source>Added to B.LAIR_QT's library: %1.</source>
+        <translation>Dodane do biblioteki B.LAIR_QT: %1.</translation>
+    </message>
+    <message>
+        <source>New tags for pictures it had: %1.</source>
+        <translation>Nowe tagi dla obrazków, które już miała: %1.</translation>
+    </message>
+    <message>
+        <source>In it already: %1.</source>
+        <translation>Już w niej: %1.</translation>
+    </message>
+    <message>
+        <source>A running B.LAIR_QT shows them after its next search in the Library tab.</source>
+        <translation>Uruchomiony B.LAIR_QT pokaże je po następnym wyszukiwaniu w karcie Biblioteka.</translation>
+    </message>
+    <message>
+        <source>Moved, but not added to B.LAIR_QT's library (its "Import files..." can still do it):</source>
+        <translation>Przeniesione, ale niedodane do biblioteki B.LAIR_QT (jego „Importuj pliki...” wciąż to zrobi):</translation>
+    </message>
+    <message>
         <source>WD14</source>
         <translation>WD14</translation>
     </message>

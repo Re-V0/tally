@@ -4,9 +4,9 @@
 
 Tagging Assistant for Local Libraries (Yours).
 
-Suggests tags for your pictures based on the tags already in your own library. Made as a companion to [B.LAIR_QT](https://github.com/Re-V0/Booruqt/), although it neither needs it running nor changes anything in it.
+Suggests tags for your pictures based on the tags already in your own library. Made as a companion to [B.LAIR_QT](https://github.com/Re-V0/Booruqt/), although it does not need it running, and changes its library only when you ask it to.
 
-Point it at a folder, go through the suggestions, accept what fits. TALLY writes the tags next to the pictures, or puts the pictures with their tags into B.LAIR_QT's folder, ready for its import. All of it runs locally on your machine.
+Point it at a folder, go through the suggestions, accept what fits. TALLY writes the tags next to the pictures, or puts the pictures with their tags into B.LAIR_QT's folder, ready for its import or added to its library at once. All of it runs locally on your machine.
 
 Part of the same family as [HOARD](https://github.com/Re-V0/hoard), the board of pictures that learns your taste from the same library.
 
@@ -22,7 +22,7 @@ Tested on my own tagging convention, not on anyone else's. In theory it works se
 - Shows how sure it is of each tag, and the pictures of your library it comes from.
 - Measures how good its guesses are on your own library.
 - Optional WD14 add-on: Danbooru's tags for any picture, even with no library at all.
-- Writes tags files, or moves or copies the pictures with their tags into B.LAIR_QT's folder.
+- Writes tags files, or moves or copies the pictures with their tags into B.LAIR_QT's folder, and if you like straight into its library.
 - Never overwrites tags, never deletes a picture outright.
 - Keyboard first: Ctrl+Enter accepts and moves on.
 - B.LAIR_QT's themes. EN, PL, DE, DA, RU.
@@ -90,7 +90,7 @@ makepkg -si
 ~/.cache/tally/
 ```
 
-TALLY reads B.LAIR_QT's library and never writes to it. Network access is used only to download CLIP and the optional WD14, after asking.
+TALLY reads B.LAIR_QT's library. It writes to it only when you tick **Also add them to B.LAIR_QT's library** while moving pictures into its folder, and then as B.LAIR_QT's own import does. Network access is used only to download CLIP and the optional WD14, after asking.
 
 ## Documentation
 
