@@ -1,4 +1,3 @@
-<img src="data/icons/hicolor/scalable/apps/io.github.re_v0.Tally.svg" width="96" align="right" alt="">
 
 # TALLY
 
