@@ -73,6 +73,21 @@ BlairqtLibrary::~BlairqtLibrary()
     QSqlDatabase::removeDatabase(m_connection);
 }
 
+QString BlairqtLibrary::pathUnder(const QString &root, const QString &file)
+{
+    const QString cleanFile = QDir::cleanPath(QFileInfo(file).absoluteFilePath());
+    if (root.isEmpty())
+        return cleanFile;
+    const QString cleanRoot = QDir::cleanPath(root);
+    if (cleanFile.startsWith(cleanRoot + QLatin1Char('/')))
+        return cleanFile;
+    const QString canonicalRoot = QFileInfo(cleanRoot).canonicalFilePath();
+    const QString canonicalFile = QFileInfo(cleanFile).canonicalFilePath();
+    if (canonicalRoot.isEmpty() || !canonicalFile.startsWith(canonicalRoot + QLatin1Char('/')))
+        return cleanFile;
+    return cleanRoot + canonicalFile.mid(canonicalRoot.size());
+}
+
 BlairqtLibrary::Outcome BlairqtLibrary::add(const QString &path, QString *error)
 {
     const auto fail = [error](const QString &why) {

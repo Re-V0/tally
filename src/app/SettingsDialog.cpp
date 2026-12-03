@@ -36,7 +36,7 @@ SettingsDialog::SettingsDialog(QWidget *parent)
     layout->addWidget(m_useBlairqt);
 
     auto *pathRow = new QHBoxLayout;
-    m_blairqtPath = new QLineEdit(s.value(QStringLiteral("learn/blairqtDatabase"), Paths::blairqtLibrary()).toString(), this);
+    m_blairqtPath = new QLineEdit(Paths::blairqtLibraryInUse(), this);
     m_blairqtPath->setPlaceholderText(tr("library.sqlite3 of B.LAIR_QT"));
     auto *browse = new QPushButton(tr("Choose…"), this);
     connect(browse, &QPushButton::clicked, this, [this] {
@@ -105,7 +105,13 @@ void SettingsDialog::accept()
 {
     QSettings s;
     s.setValue(QStringLiteral("learn/useBlairqt"), m_useBlairqt->isChecked());
-    s.setValue(QStringLiteral("learn/blairqtDatabase"), m_blairqtPath->text().trimmed());
+    // Where B.LAIR_QT keeps it is not kept: should B.LAIR_QT move it, TALLY
+    // follows.
+    const QString database = m_blairqtPath->text().trimmed();
+    if (database.isEmpty() || database == Paths::blairqtLibrary())
+        s.remove(QStringLiteral("learn/blairqtDatabase"));
+    else
+        s.setValue(QStringLiteral("learn/blairqtDatabase"), database);
     QStringList folders;
     for (int i = 0; i < m_folders->count(); ++i)
         folders.append(m_folders->item(i)->text());

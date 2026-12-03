@@ -74,8 +74,9 @@ the new tags are added. Then, in B.LAIR_QT: the Library tab → **Import
 files...** and choose the pictures.
 
 **Move to B.LAIR_QT's folder…** (Ctrl+M) puts the pictures, with their tags
-files, into a folder of B.LAIR_QT's library: the folder of the last time, at
-first B.LAIR_QT's download folder from its settings. One dialog:
+files, into a folder of B.LAIR_QT's library: the folder of the last time
+(while it is inside B.LAIR_QT's folder), else B.LAIR_QT's download folder from
+its settings, or its default `~/Pictures/blairqt`. One dialog:
 
 - **Move**: the pictures leave the folder under review. On the same disk a
   move; on another disk a copy, checked byte for byte, and the original sent

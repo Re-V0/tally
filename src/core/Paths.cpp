@@ -56,7 +56,20 @@ QString blairqtSettings()
 QString blairqtDownloadDir()
 {
     const QString dir = QSettings(blairqtSettings(), QSettings::IniFormat).value(QStringLiteral("downloadDir")).toString();
-    return dir.isEmpty() ? QString() : QDir::cleanPath(dir);
+    if (!dir.isEmpty())
+        return QDir::cleanPath(dir);   // as B.LAIR_QT cleans it
+    // Never changed in B.LAIR_QT: its default, when B.LAIR_QT is there at all.
+    if (blairqtLibrary().isEmpty())
+        return {};
+    return QDir::cleanPath(QStandardPaths::writableLocation(QStandardPaths::PicturesLocation) + QStringLiteral("/blairqt"));
+}
+
+QString blairqtLibraryInUse()
+{
+    // A library chosen in the settings while it is there; else where
+    // B.LAIR_QT keeps it now (it may have moved: installed as a Flatpak...).
+    const QString chosen = QSettings().value(QStringLiteral("learn/blairqtDatabase")).toString();
+    return !chosen.isEmpty() && QFileInfo(chosen).isFile() ? chosen : blairqtLibrary();
 }
 
 QString cacheDatabase()

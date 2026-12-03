@@ -435,7 +435,7 @@ void MainWindow::startLearning()
     QSettings s;
     Engine::LearnOptions options;
     options.useBlairqt = s.value(QStringLiteral("learn/useBlairqt"), true).toBool();
-    options.blairqtDatabase = s.value(QStringLiteral("learn/blairqtDatabase"), Paths::blairqtLibrary()).toString();
+    options.blairqtDatabase = Paths::blairqtLibraryInUse();
     options.folders = s.value(QStringLiteral("learn/folders")).toStringList();
     options.metaPatterns = s.value(QStringLiteral("learn/metaPatterns"), TagFilter::defaultPatterns()).toStringList();
     options.neighbours = s.value(QStringLiteral("guess/neighbours"), 10).toInt();
@@ -1038,11 +1038,18 @@ void MainWindow::addToBlairqt()
     }
 
     // The folder of the last time, else B.LAIR_QT's own: no folder dialog
-    // unless asked for.
+    // unless asked for. A folder of the last time outside B.LAIR_QT's folder
+    // (moved in B.LAIR_QT's settings since) gives way to the new one.
     const QString root = Paths::blairqtDownloadDir();
+    const QString canonicalRoot = root.isEmpty() ? QString() : QFileInfo(root).canonicalFilePath();
+    const auto inLibraryFolder = [&canonicalRoot](const QString &path) {
+        const QString canonical = QFileInfo(path).canonicalFilePath();
+        return !canonicalRoot.isEmpty()
+               && (canonical == canonicalRoot || canonical.startsWith(canonicalRoot + QLatin1Char('/')));
+    };
     QSettings s;
     QString folder = s.value(QStringLiteral("move/lastFolder")).toString();
-    if (folder.isEmpty() || !QFileInfo(folder).isDir())
+    if (folder.isEmpty() || !QFileInfo(folder).isDir() || (!root.isEmpty() && !inLibraryFolder(folder)))
         folder = root;
     const QString here = QFileInfo(m_folder).canonicalFilePath();
     const auto pick = [&] {
@@ -1058,9 +1065,8 @@ void MainWindow::addToBlairqt()
     bool keep = s.value(QStringLiteral("move/keep"), false).toBool();
     // Into B.LAIR_QT's folder, the pictures can go into its library at once,
     // as its own import would index them there.
-    const QString libraryDb = s.value(QStringLiteral("learn/blairqtDatabase"), Paths::blairqtLibrary()).toString();
+    const QString libraryDb = Paths::blairqtLibraryInUse();
     bool addToLibrary = false;
-    const QString canonicalRoot = root.isEmpty() ? QString() : QFileInfo(root).canonicalFilePath();
     for (;;) {
         const QString canonicalFolder = QFileInfo(folder).canonicalFilePath();
         if (canonicalFolder == here) {
@@ -1070,9 +1076,7 @@ void MainWindow::addToBlairqt()
                 return;
             continue;
         }
-        const bool insideLibrary = !canonicalRoot.isEmpty()
-                                   && (canonicalFolder == canonicalRoot
-                                       || canonicalFolder.startsWith(canonicalRoot + QLatin1Char('/')));
+        const bool insideLibrary = inLibraryFolder(folder);
         QString text = tr("%1 reviewed pictures with their tags into:\n%2")
                            .arg(rows.size())
                            .arg(QDir::toNativeSeparators(folder));
@@ -1140,9 +1144,10 @@ void MainWindow::addToBlairqt()
         ++done;
         const QFileInfo fi(r.newPath);
         if (library) {
-            // The path as B.LAIR_QT's import would write it: in the folder
-            // as chosen, not through its symbolic links.
-            const QString indexed = QDir::cleanPath(QDir(folder).absoluteFilePath(fi.fileName()));
+            // Written from B.LAIR_QT's download folder as its settings have
+            // it, not through symbolic links: B.LAIR_QT finds a folder's
+            // files by that.
+            const QString indexed = BlairqtLibrary::pathUnder(root, r.newPath);
             QString why;
             switch (library->add(indexed, &why)) {
             case BlairqtLibrary::Outcome::Added: ++added; break;

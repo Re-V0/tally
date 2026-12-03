@@ -310,6 +310,26 @@ private slots:
         QSqlDatabase::removeDatabase(QStringLiteral("blairqt-check"));
     }
 
+    void blairqtPathsAreWrittenFromItsFolder()
+    {
+        QTemporaryDir dir;
+        const QString real = QFileInfo(dir.path()).canonicalFilePath() + QStringLiteral("/real");
+        QVERIFY(QDir().mkpath(real + QStringLiteral("/sub")));
+        const QString link = QFileInfo(dir.path()).canonicalFilePath() + QStringLiteral("/link");
+        QVERIFY(QFile::link(real, link));
+        const QString file = picture(real + QStringLiteral("/sub/kot.png"));   // canonical, as a move returns it
+
+        // B.LAIR_QT's folder set through a link, with a slash at its end.
+        QCOMPARE(BlairqtLibrary::pathUnder(link + QLatin1Char('/'), file), link + QStringLiteral("/sub/kot.png"));
+        QCOMPARE(BlairqtLibrary::pathUnder(link, link + QStringLiteral("//sub/kot.png")),
+                 link + QStringLiteral("/sub/kot.png"));
+        QCOMPARE(BlairqtLibrary::pathUnder(real, file), file);
+        // Not inside it, or no folder: the file as it is.
+        QCOMPARE(BlairqtLibrary::pathUnder(real + QStringLiteral("/sub/other"), file), file);
+        QCOMPARE(BlairqtLibrary::pathUnder(QString(), file), file);
+        QCOMPARE(BlairqtLibrary::pathUnder(dir.filePath(QStringLiteral("gone")), file), file);
+    }
+
     void metaTagsAreNotUsable()
     {
         const TagFilter filter;

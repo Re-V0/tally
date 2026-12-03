@@ -39,6 +39,13 @@ public:
     bool isOpen() const { return m_open; }
     QString error() const { return m_error; }
 
+    // A file inside B.LAIR_QT's download folder `root`, its path written
+    // from `root` as B.LAIR_QT has it in its settings (cleaned), whatever
+    // symbolic links `file` was reached through: B.LAIR_QT finds a folder's
+    // files by that prefix (its folder tree, moving its download folder).
+    // `file` itself (cleaned) when it is not inside `root`.
+    static QString pathUnder(const QString &root, const QString &file);
+
     // Indexes the picture at `path` with the tags of its tags file (which
     // the move has just written). *error says why, on Failed.
     Outcome add(const QString &path, QString *error = nullptr);
