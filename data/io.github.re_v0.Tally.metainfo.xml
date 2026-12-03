@@ -41,6 +41,14 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.3.0" date="2026-12-03">
+      <description>
+        <p>Moving pictures into B.LAIR_QT's folder can add them, with their
+        tags, straight to B.LAIR_QT's library, the way its own import does:
+        no import needed. TALLY follows B.LAIR_QT's folder and library when
+        they move.</p>
+      </description>
+    </release>
     <release version="0.2.1" date="2026-12-03">
       <description>
         <p>Fixes. Moving onto another disk copies, checks and sends the
