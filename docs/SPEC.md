@@ -23,8 +23,10 @@ zgadnąć, jakie tagi pasują do nowych.
 - **Niezależność.** Program nie używa kodu ani procesów HOARD i B.LAIR_QT, nie
   wymaga, żeby którykolwiek był zainstalowany ani uruchomiony, i nie wymaga w
   nich żadnych zmian. Jedyne punkty styku to pliki na dysku (niżej, *Kontrakt*).
-- **Tylko odczyt cudzych danych.** Bazę B.LAIR_QT otwiera wyłącznie do odczytu
-  (jeśli w ogóle). Do niej nigdy nie pisze.
+- **Cudze dane tylko na życzenie.** Bazę B.LAIR_QT czyta tylko do odczytu.
+  Pisze do niej wyłącznie wtedy, gdy przy przenoszeniu do folderu B.LAIR_QT
+  zaznaczysz „Also add them to B.LAIR_QT's library” (od 0.3.0), i tylko to,
+  co zapisałby jego własny import.
 - **Nic bez akceptacji.** Propozycje to propozycje: na dysk trafia tylko to, co
   użytkownik przyjął.
 - **Nie niszczy istniejących tagów.** Plik z tagami, który już jest, nie zostaje
@@ -123,6 +125,26 @@ B.LAIR_QT, zmiana tagów plików, które już są w bibliotece.
 - Klatka z wideo jako obraz do zgadywania.
 - Inne formaty plików z tagami (np. `nazwa.txt` z przecinkami do zbiorów
   treningowych, XMP).
+- **Port na Windows** (cel dodany 2026-12-03). Część już jest: ukryty plik z
+  tagami (`Sidecar`), ścieżki modeli ONNX jako `wchar_t` (`ClipEncoder`,
+  `Wd14Tagger`), przenoszenie bez kopiowania przez `rename` (`Mover`, między
+  dyskami też odmawia), kosz przez `QFile::moveToTrash` (Kosz systemu). Do
+  zrobienia:
+  - **Gdzie B.LAIR_QT trzyma dane.** Jego `QSettings` w Windows to rejestr
+    (`HKCU\Software\blairqt\blairqt`), nie plik `blairqt.conf`: `downloadDir`
+    i język trzeba czytać stamtąd (`Paths::blairqtSettings`,
+    `blairqtDownloadDir`, `Appearance`). Baza: jego `AppDataLocation`
+    (`%APPDATA%/blairqt/blairqt/library.sqlite3`), nie
+    `GenericDataLocation` jak teraz w `Paths::blairqtLibrary`. Sprawdzić na
+    zainstalowanym B.LAIR_QT dla Windows.
+  - **Ścieżki bez wielkości liter.** Porównania „czy folder jest w folderze
+    B.LAIR_QT” (`BlairqtLibrary::pathUnder`, okno przenoszenia) i ścieżki w
+    bazie B.LAIR_QT muszą iść za tym, jak B.LAIR_QT je zapisuje w Windows
+    (litera dysku, `/`), inaczej jego drzewo folderów ich nie znajdzie.
+  - **ONNX Runtime** z tej samej paczki NuGet co dla Ubuntu 24.04
+    (`packaging/fetch-onnxruntime.sh`, wariant `win-x64`), DLL obok programu.
+  - **Wydanie:** zadanie Windows w `build.yml`/`release.yml` (MSVC, Qt 6,
+    `windeployqt`), instalator albo ZIP; test w maszynie Windows (WinBoat).
 
 ## Technika
 
