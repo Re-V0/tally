@@ -16,9 +16,13 @@ Copyright (c) 2026 re-v0. Mozilla Public License 2.0, see [LICENSE](LICENSE).
 **The weights** (`ViT-B-32.pt`, 353 976 522 bytes, SHA-256
 `40d365715913c9da98579312b702a82c18be219cc2a73407c4526f58eba950af`) are
 OpenAI's release from the same repository, which puts them under no licence
-other than its MIT licence. TALLY does not ship them. The export tool turns
-them into `clip-vit-b32-visual.onnx`, the same numbers in ONNX's format
-(checked against PyTorch to within 1e-3), which is under the same licence.
+other than its MIT licence. The export tool turns them into
+`clip-vit-b32-visual.onnx` (351 774 953 bytes, SHA-256
+`3e276806957d6d912cb8464139550962997df1df9ece6dea0ab17e9d4bfed048`), the same
+numbers in ONNX's format (checked against PyTorch to within 1e-3), under the
+same licence. The program does not contain it: the file is attached to TALLY's
+0.2.0 release on GitHub, and TALLY downloads it from there on the first start,
+after asking, and checks its checksum.
 
 **OpenAI's model card** (<https://github.com/openai/CLIP/blob/main/model-card.md>)
 describes CLIP as a research model. These are OpenAI's recommendations, not
@@ -65,10 +69,20 @@ either. B.LAIR_QT is the same author's MPL-2.0 project.
 colours follow the published palettes of Nord, Dracula, Gruvbox, Solarized,
 Catppuccin and the others, whose names are their authors'.
 
+## ONNX Runtime in the Ubuntu 24.04 package
+
+Ubuntu 24.04 has no ONNX Runtime, so TALLY's package for it carries
+Microsoft's own build: `libonnxruntime.so.1` 1.29.0 from the NuGet package
+`Microsoft.ML.OnnxRuntime` (SHA-256 of the package
+`4557021fec4da3924e2e12ff44b1cc50b176de0d2c5c7daa89ab11c208b3a454`), in
+`/usr/lib/tally`. It is under the MIT licence; the package installs its
+licence and its third-party notices as
+`/usr/share/licenses/tally/LICENSE-onnxruntime` and
+`ThirdPartyNotices-onnxruntime.txt`. Every other package uses the system's.
+
 ## Libraries used, not shipped
 
 | | Licence |
 |---|---|
-| Qt 6 (Widgets, SQL, Concurrent), linked dynamically | LGPL-3.0 |
-| ONNX Runtime, linked dynamically | MIT |
-| Qt 6 Network (the WD14 download) | LGPL-3.0 |
+| Qt 6 (Widgets, SQL, Concurrent, Network), linked dynamically | LGPL-3.0 |
+| ONNX Runtime, linked dynamically (except as above) | MIT |

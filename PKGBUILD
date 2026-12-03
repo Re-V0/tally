@@ -1,6 +1,6 @@
 # Maintainer: re-v0
 pkgname=tally
-pkgver=0.1.0
+pkgver=0.2.0
 pkgrel=1
 pkgdesc="Suggests tags for your pictures from your own B.LAIR_QT library"
 arch=('x86_64')
@@ -31,5 +31,4 @@ check() {
 
 package() {
     DESTDIR="$pkgdir" cmake --install build
-    install -Dm755 "$pkgname/tools/export_clip_onnx.py" "$pkgdir/usr/share/tally/tools/export_clip_onnx.py"
 }

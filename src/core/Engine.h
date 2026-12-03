@@ -69,6 +69,8 @@ public slots:
     void scan(const QString &folder);
     // The WD14 add-on: on with these files, or off (empty paths).
     void setWd14(const QString &model, const QString &labels);
+    // The CLIP model, downloaded after the start.
+    void setClipModel(const QString &model);
 
 signals:
     void progress(const QString &what, int done, int total);

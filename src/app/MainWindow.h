@@ -8,6 +8,7 @@
 #pragma once
 
 #include "Engine.h"
+#include "Download.h"
 #include "ReviewModel.h"
 
 #include <QCache>
@@ -29,6 +30,8 @@ class MainWindow : public QMainWindow
     Q_OBJECT
 public:
     explicit MainWindow(QWidget *parent = nullptr);
+    // At a start: asks for support when it is time (Support::countStartAndAsk).
+    void offerSupportSoon();
     ~MainWindow() override;
 
 protected:
@@ -45,6 +48,12 @@ private:
     void addToBlairqt();
     void editWd14();
     bool downloadWd14();
+    // Asks, then downloads TALLY's CLIP model (from TALLY's own release).
+    void downloadClip();
+    // Downloads these files with progress and Stop; `done` runs once they
+    // are all there and checked.
+    void download(const QString &what, QVector<Download::File> files, std::function<void()> done);
+    void offerSupport();
     bool wd14On() const;
     void sendWd14ToEngine();
 
@@ -89,7 +98,7 @@ private:
     QVector<TagModel::Trial> m_trials;
     QVector<QPair<int, QVector<Wd14Tag>>> m_wd14Samples;
     bool m_rescanAfterLearning = false;
-    QObject *m_download = nullptr;
+    Download *m_download = nullptr;
     QString m_folder;
     bool m_busy = false;
     bool m_background = false;   // WD14 still at work, the pictures are there

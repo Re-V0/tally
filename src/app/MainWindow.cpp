@@ -14,6 +14,7 @@
 #include "SettingsDialog.h"
 #include "Mover.h"
 #include "Sidecar.h"
+#include "Support.h"
 #include "TagFilter.h"
 
 #include <QAction>
@@ -21,6 +22,7 @@
 #include <QApplication>
 #include <QCloseEvent>
 #include <QCompleter>
+#include <QDesktopServices>
 #include <QDir>
 #include <QFileDialog>
 #include <QFileInfo>
@@ -416,13 +418,7 @@ void MainWindow::startLearning()
     if (m_busy)
         return;
     if (Paths::clipModel().isEmpty()) {
-        m_status->setText(tr("The CLIP model is missing."));
-        QMessageBox::warning(
-            this, tr("CLIP model missing"),
-            tr("TALLY compares pictures with OpenAI's CLIP, which it cannot find.\n\n"
-               "Put %1 into:\n%2\n\nand start TALLY again. tools/export_clip_onnx.py makes it from "
-               "OpenAI's ViT-B-32.pt.")
-                .arg(QString::fromLatin1(Paths::kClipModelFile), Paths::clipModelHome()));
+        downloadClip();
         return;
     }
     QSettings s;
@@ -1205,36 +1201,108 @@ bool MainWindow::downloadWd14()
     ask.setTextFormat(Qt::RichText);
     if (ask.exec() != QMessageBox::Yes)
         return false;
-    auto *download = new Download({{QUrl(kWd14Base + QStringLiteral("model.onnx")),
-                                    dir + QLatin1Char('/') + QString::fromLatin1(Paths::kWd14ModelFile), kWd14ModelSha},
-                                   {QUrl(kWd14Base + QStringLiteral("selected_tags.csv")),
-                                    dir + QLatin1Char('/') + QString::fromLatin1(Paths::kWd14LabelsFile), kWd14LabelsSha}},
-                                  this);
-    m_download = download;
+    download(tr("WD14"),
+             {{QUrl(kWd14Base + QStringLiteral("model.onnx")),
+               dir + QLatin1Char('/') + QString::fromLatin1(Paths::kWd14ModelFile), kWd14ModelSha},
+              {QUrl(kWd14Base + QStringLiteral("selected_tags.csv")),
+               dir + QLatin1Char('/') + QString::fromLatin1(Paths::kWd14LabelsFile), kWd14LabelsSha}},
+             [this] {
+                 QSettings().setValue(QStringLiteral("wd14/on"), true);
+                 m_status->setText(tr("WD14 is downloaded and on."));
+                 m_rescanAfterLearning = true;
+                 startLearning();
+             });
+    return true;
+}
+
+namespace {
+
+// TALLY's CLIP model: OpenAI's ViT-B/32 image half, made into ONNX by
+// tools/export_clip_onnx.py and attached to TALLY's 0.2.0 release.
+const QString kClipUrl = QStringLiteral(
+    "https://github.com/Re-V0/tally/releases/download/v0.2.0/clip-vit-b32-visual.onnx");
+const QByteArray kClipSha = "3e276806957d6d912cb8464139550962997df1df9ece6dea0ab17e9d4bfed048";
+
+} // namespace
+
+void MainWindow::downloadClip()
+{
+    const QString dir = Paths::clipModelHome();
+    QMessageBox ask(QMessageBox::Question, tr("Download the CLIP model?"),
+                    tr("<p>TALLY compares pictures with <b>CLIP ViT-B/32</b> by OpenAI, under the MIT licence. "
+                       "TALLY does not contain it: it downloads it once (335 MB) from TALLY's release on GitHub, "
+                       "where it is OpenAI's weights made into the format TALLY runs, and checks its SHA-256.</p>"
+                       "<p>According to its <a href=\"https://github.com/openai/CLIP/blob/main/model-card.md\">model "
+                       "card</a>, CLIP is a research model, tested mostly on photographs, so it can be wrong about "
+                       "drawings. TALLY uses it only here, to compare your pictures.</p>"
+                       "<p>Download it into %1 now?</p>")
+                        .arg(QDir::toNativeSeparators(dir)),
+                    QMessageBox::Yes | QMessageBox::No, this);
+    ask.setTextFormat(Qt::RichText);
+    if (ask.exec() != QMessageBox::Yes) {
+        m_status->setText(tr("TALLY needs the CLIP model to compare pictures: Learn again (F5) asks once more."));
+        return;
+    }
+    download(tr("CLIP"), {{QUrl(kClipUrl), dir + QLatin1Char('/') + QString::fromLatin1(Paths::kClipModelFile), kClipSha}},
+             [this] {
+                 const QString model = Paths::clipModel();
+                 QMetaObject::invokeMethod(m_engine, [engine = m_engine, model] { engine->setClipModel(model); },
+                                           Qt::QueuedConnection);
+                 startLearning();
+             });
+}
+
+void MainWindow::download(const QString &what, QVector<Download::File> files, std::function<void()> done)
+{
+    auto *job = new Download(std::move(files), this);
+    m_download = job;
     setBusy(true);
     disconnect(m_stop, nullptr, this, nullptr);
-    connect(m_stop, &QPushButton::clicked, download, &Download::cancel);
-    connect(download, &Download::progress, this, [this](qint64 done, qint64 total, int, int) {
-        m_status->setText(tr("Downloading WD14: %1 of %2 MB").arg(done >> 20).arg(total > 0 ? total >> 20 : 0));
+    connect(m_stop, &QPushButton::clicked, job, &Download::cancel);
+    connect(job, &Download::progress, this, [this, what](qint64 got, qint64 total, int, int) {
+        m_status->setText(tr("Downloading %1: %2 of %3 MB").arg(what).arg(got >> 20).arg(total > 0 ? total >> 20 : 0));
         m_progress->setRange(0, total > 0 ? 1000 : 0);
         if (total > 0)
-            m_progress->setValue(int(done * 1000 / total));
+            m_progress->setValue(int(got * 1000 / total));
     });
-    connect(download, &Download::finished, this, [this, download](bool ok, const QString &error) {
-        download->deleteLater();
+    connect(job, &Download::finished, this, [this, job, what, done](bool ok, const QString &error) {
+        job->deleteLater();
         m_download = nullptr;
         disconnect(m_stop, nullptr, nullptr, nullptr);
         connect(m_stop, &QPushButton::clicked, this, [this] { m_engine->cancel(); });
         setBusy(false);
         if (!ok) {
-            m_status->setText(tr("WD14 was not downloaded: %1").arg(error));
+            m_status->setText(tr("%1 was not downloaded: %2").arg(what, error));
             return;
         }
-        QSettings().setValue(QStringLiteral("wd14/on"), true);
-        m_status->setText(tr("WD14 is downloaded and on."));
-        m_rescanAfterLearning = true;
-        startLearning();
+        done();
     });
-    download->start();
-    return true;
+    job->start();
+}
+
+void MainWindow::offerSupportSoon()
+{
+    // Once the window is up and has had a moment.
+    if (Support::countStartAndAsk())
+        QTimer::singleShot(4000, this, &MainWindow::offerSupport);
+}
+
+void MainWindow::offerSupport()
+{
+    QMessageBox box(QMessageBox::NoIcon, tr("Support TALLY"),
+                    tr("TALLY is free and made after hours. If you like it, you can buy its author a coffee."),
+                    QMessageBox::NoButton, this);
+    box.setIconPixmap(windowIcon().pixmap(64, 64));
+    QPushButton *sure = box.addButton(tr("Sure"), QMessageBox::AcceptRole);
+    QPushButton *later = box.addButton(tr("Later"), QMessageBox::RejectRole);
+    QPushButton *never = box.addButton(tr("Never"), QMessageBox::DestructiveRole);
+    box.setDefaultButton(sure);
+    box.setEscapeButton(later);
+    box.exec();
+    const Support::Answer answer = box.clickedButton() == sure    ? Support::Answer::Sure
+                                   : box.clickedButton() == never ? Support::Answer::Never
+                                                                  : Support::Answer::Later;
+    Support::answer(answer);
+    if (answer == Support::Answer::Sure)
+        QDesktopServices::openUrl(QUrl(QString::fromLatin1(Support::kUrl)));
 }

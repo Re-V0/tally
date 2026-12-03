@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <!-- Copyright (c) 2026 re-v0, MPL-2.0. TALLY, symbolic: the cat before its tally. -->
+  <g fill="none" stroke="#2e3436" stroke-width="1.2" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M3.5 0.8v5.2M6.5 0.6v5M9.5 0.6v5M12.5 0.8v5.2M1.6 5.4 14.4 1"/>
+    <path d="M2.4 11.2 2.9 7.4 5.4 9.1Q7 8.8 8.6 9.1L11.1 7.4 11.6 11.2Q11.6 15.4 7 15.4 2.4 15.4 2.4 11.2Z" fill="#ffffff" fill-opacity="0"/>
+    <path d="M4.6 11.9Q5.2 11.1 5.8 11.9M8.2 11.9Q8.8 11.1 9.4 11.9"/>
+  </g>
+</svg>

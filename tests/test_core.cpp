@@ -8,6 +8,7 @@
 #include "Mover.h"
 #include "Preprocess.h"
 #include "Sidecar.h"
+#include "Support.h"
 #include "Sources.h"
 #include "TagFilter.h"
 #include "TagModel.h"
@@ -21,7 +22,9 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QSettings>
 #include <QTest>
+#include <QTimeZone>
 
 #include <cmath>
 
@@ -58,6 +61,7 @@ std::vector<float> near(int axis, float off)
 } // namespace
 
 static int s_trashed = 0;
+static QTemporaryDir s_settings;
 
 class TestCore : public QObject
 {
@@ -101,12 +105,38 @@ private slots:
 
     void initTestCase()
     {
+        // Settings of the tests' own, in a folder that goes away.
+        QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, s_settings.path());
+        QCoreApplication::setOrganizationName(QStringLiteral("tally-tests"));
+        QCoreApplication::setApplicationName(QStringLiteral("tally-tests"));
+
         // Originals "sent to the trash" are only counted, not put into the
         // user's real trash.
         Mover::setTrash([](const QString &path) {
             ++s_trashed;
             return QFile::remove(path);
         });
+    }
+
+    void supportIsAskedForRarely()
+    {
+        QSettings().remove(QStringLiteral("support"));
+        const QDateTime t0(QDate(2026, 1, 1), QTime(12, 0), QTimeZone::utc());
+        for (int i = 1; i < 50; ++i)
+            QVERIFY(!Support::countStartAndAsk(t0));
+        QVERIFY(Support::countStartAndAsk(t0));          // the 50th start
+        Support::answer(Support::Answer::Later, t0);
+        for (int i = 0; i < 39; ++i)
+            QVERIFY(!Support::countStartAndAsk(t0.addDays(40)));
+        QVERIFY(!Support::countStartAndAsk(t0.addDays(29)));   // 40 starts on, but within 30 days
+        QVERIFY(Support::countStartAndAsk(t0.addDays(31)));
+        Support::answer(Support::Answer::Sure, t0.addDays(31));
+        for (int i = 0; i < 99; ++i)
+            QVERIFY(!Support::countStartAndAsk(t0.addDays(400)));
+        QVERIFY(Support::countStartAndAsk(t0.addDays(400)));
+        Support::answer(Support::Answer::Never, t0.addDays(400));
+        for (int i = 0; i < 300; ++i)
+            QVERIFY(!Support::countStartAndAsk(t0.addDays(1000)));
     }
 
     void movingTakesTheTagsAlong()

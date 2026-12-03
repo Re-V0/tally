@@ -1,0 +1,185 @@
+# Builds, tests and packages TALLY for Arch, Debian, Ubuntu and Fedora.
+#
+# Runs on every push to main (as a check: nothing is published) and is
+# called by release.yml for a tag, which then attaches the packages to the
+# GitHub release. Every job runs the tests before packaging.
+
+name: Build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+  workflow_call:
+    inputs:
+      ref:
+        description: 'Commit or tag to build'
+        type: string
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  # A tag when called by release.yml, otherwise the pushed commit.
+  REF: ${{ inputs.ref || github.sha }}
+  LANG: C.UTF-8
+
+jobs:
+  arch:
+    name: Arch Linux
+    runs-on: ubuntu-latest
+    container: archlinux:latest
+    steps:
+      - name: Install build tools
+        run: pacman -Syu --noconfirm --needed base-devel git cmake ninja qt6-base qt6-svg qt6-tools hicolor-icon-theme onnxruntime-cpu
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.REF }}
+          path: repo
+
+      # The PKGBUILD builds a release tag. Here it builds this exact checkout,
+      # so a push to main is tested before any tag for its version exists.
+      # makepkg refuses to run as root.
+      - name: Build, test, package
+        run: |
+          commit=$(git -C repo rev-parse HEAD)
+          mkdir pkgbuild
+          sed "s|^source=.*|source=(\"tally::git+file://$GITHUB_WORKSPACE/repo#commit=$commit\")|" \
+            repo/PKGBUILD > pkgbuild/PKGBUILD
+          grep -q "#commit=$commit" pkgbuild/PKGBUILD
+          useradd -m builder
+          chown -R builder: .
+          cd pkgbuild
+          sudo -u builder makepkg --noconfirm
+
+      - name: Check the package
+        run: |
+          pacman -U --noconfirm pkgbuild/tally-[0-9]*-x86_64.pkg.tar.zst
+          sh repo/packaging/check-installed.sh
+
+      # The name filter skips the tally-debug package makepkg also builds.
+      - uses: actions/upload-artifact@v7
+        with:
+          name: arch
+          path: pkgbuild/tally-[0-9]*-x86_64.pkg.tar.zst
+          if-no-files-found: error
+
+  deb:
+    name: ${{ matrix.label }}
+    runs-on: ubuntu-latest
+    # One .deb per release: each ships a different Qt, and dpkg-shlibdeps
+    # writes the Qt version found at build time as the minimum. Ubuntu 24.04
+    # has no ONNX Runtime: its .deb carries Microsoft's.
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - label: Debian 13
+            image: debian:13
+            suffix: debian13
+            svg: qt6-svg-plugins
+            ort: libonnxruntime-dev
+          - label: Ubuntu 24.04
+            image: ubuntu:24.04
+            suffix: ubuntu24.04
+            svg: libqt6svg6
+            ort: ''
+          - label: Ubuntu 26.04
+            image: ubuntu:26.04
+            suffix: ubuntu26.04
+            svg: qt6-svg-plugins
+            ort: libonnxruntime-dev
+    container: ${{ matrix.image }}
+    steps:
+      - name: Install build tools
+        run: |
+          # The archive is out of reach now and then.
+          echo 'Acquire::Retries "5";' > /etc/apt/apt.conf.d/80-retries
+          apt-get update
+          DEBIAN_FRONTEND=noninteractive apt-get install -y --no-install-recommends \
+            ca-certificates curl unzip git cmake ninja-build g++ dpkg-dev file \
+            qt6-base-dev qt6-tools-dev qt6-tools-dev-tools qt6-l10n-tools libqt6sql6-sqlite ${{ matrix.svg }} \
+            libgl-dev ${{ matrix.ort }}
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.REF }}
+
+      - name: ONNX Runtime to ship
+        if: matrix.ort == ''
+        run: sh packaging/fetch-onnxruntime.sh "$PWD/onnxruntime"
+
+      - name: Build and test
+        run: |
+          ort=""
+          if [ -d onnxruntime ]; then ort="-DTALLY_ONNXRUNTIME_DIR=$PWD/onnxruntime"; fi
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr $ort
+          cmake --build build
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+
+      - name: Package
+        run: |
+          version=$(sed -n 's/^project(tally VERSION \([0-9.]*\).*/\1/p' CMakeLists.txt)
+          cd build
+          cpack -G DEB
+          mv "tally_${version}_amd64.deb" "../tally_${version}-${{ matrix.suffix }}_amd64.deb"
+
+      # Installs the package the way a user does, so a dependency that does
+      # not exist fails here.
+      - name: Check the package
+        run: |
+          DEBIAN_FRONTEND=noninteractive apt-get install -y ./tally_*_amd64.deb
+          sh packaging/check-installed.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: deb-${{ matrix.suffix }}
+          path: tally_*_amd64.deb
+          if-no-files-found: error
+
+  rpm:
+    name: Fedora ${{ matrix.release }}
+    runs-on: ubuntu-latest
+    # One .rpm per release, for the same reason as the .deb.
+    strategy:
+      fail-fast: false
+      matrix:
+        release: ['43', '44']
+    container: fedora:${{ matrix.release }}
+    steps:
+      - name: Install build tools
+        run: |
+          dnf install -y --setopt=install_weak_deps=False \
+            git cmake ninja-build gcc-c++ rpm-build qt6-qtbase-devel qt6-qtsvg qt6-qttools-devel qt6-linguist \
+            mesa-libGL-devel onnxruntime-devel
+
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.REF }}
+
+      - name: Build and test
+        run: |
+          cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DCMAKE_INSTALL_PREFIX=/usr
+          cmake --build build
+          QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+
+      # The file is already named for its release: tally-<version>-1.fc44.x86_64.rpm.
+      - name: Package
+        run: |
+          cd build
+          cpack -G RPM
+          mv tally-[0-9]*.fc${{ matrix.release }}.x86_64.rpm ..
+
+      - name: Check the package
+        run: |
+          dnf install -y ./tally-[0-9]*.fc${{ matrix.release }}.x86_64.rpm
+          sh packaging/check-installed.sh
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: rpm-fedora${{ matrix.release }}
+          path: tally-[0-9]*.fc${{ matrix.release }}.x86_64.rpm
+          if-no-files-found: error

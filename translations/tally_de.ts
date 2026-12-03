@@ -209,26 +209,52 @@
         <translation>Anhalten</translation>
     </message>
     <message>
-        <source>The CLIP model is missing.</source>
-        <translation>Das CLIP-Modell fehlt.</translation>
+        <source>WD14</source>
+        <translation>WD14</translation>
     </message>
     <message>
-        <source>CLIP model missing</source>
-        <translation>CLIP-Modell fehlt</translation>
+        <source>Download the CLIP model?</source>
+        <translation>Das CLIP-Modell herunterladen?</translation>
     </message>
     <message>
-        <source>TALLY compares pictures with OpenAI's CLIP, which it cannot find.
-
-Put %1 into:
-%2
-
-and start TALLY again. tools/export_clip_onnx.py makes it from OpenAI's ViT-B-32.pt.</source>
-        <translation>TALLY vergleicht Bilder mit OpenAIs CLIP, das es nicht findet.
-
-Lege %1 nach:
-%2
-
-und starte TALLY neu. tools/export_clip_onnx.py erzeugt es aus OpenAIs ViT-B-32.pt.</translation>
+        <source>&lt;p&gt;TALLY compares pictures with &lt;b&gt;CLIP ViT-B/32&lt;/b&gt; by OpenAI, under the MIT licence. TALLY does not contain it: it downloads it once (335 MB) from TALLY's release on GitHub, where it is OpenAI's weights made into the format TALLY runs, and checks its SHA-256.&lt;/p&gt;&lt;p&gt;According to its &lt;a href="https://github.com/openai/CLIP/blob/main/model-card.md"&gt;model card&lt;/a&gt;, CLIP is a research model, tested mostly on photographs, so it can be wrong about drawings. TALLY uses it only here, to compare your pictures.&lt;/p&gt;&lt;p&gt;Download it into %1 now?&lt;/p&gt;</source>
+        <translation>&lt;p&gt;TALLY vergleicht Bilder mit &lt;b&gt;CLIP ViT-B/32&lt;/b&gt; von OpenAI, unter der MIT-Lizenz. TALLY enthält es nicht: es lädt es einmal (335 MB) aus TALLYs Release auf GitHub, wo OpenAIs Gewichte im Format liegen, das TALLY ausführt, und prüft seine SHA-256.&lt;/p&gt;&lt;p&gt;Laut seiner &lt;a href="https://github.com/openai/CLIP/blob/main/model-card.md"&gt;Modellkarte&lt;/a&gt; ist CLIP ein Forschungsmodell, vor allem an Fotos geprüft, und kann sich bei Zeichnungen irren. TALLY nutzt es nur hier, um deine Bilder zu vergleichen.&lt;/p&gt;&lt;p&gt;Jetzt nach %1 herunterladen?&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>TALLY needs the CLIP model to compare pictures: Learn again (F5) asks once more.</source>
+        <translation>TALLY braucht das CLIP-Modell, um Bilder zu vergleichen: Neu lernen (F5) fragt noch einmal.</translation>
+    </message>
+    <message>
+        <source>CLIP</source>
+        <translation>CLIP</translation>
+    </message>
+    <message>
+        <source>Downloading %1: %2 of %3 MB</source>
+        <translation>Lade %1: %2 von %3 MB</translation>
+    </message>
+    <message>
+        <source>%1 was not downloaded: %2</source>
+        <translation>%1 wurde nicht heruntergeladen: %2</translation>
+    </message>
+    <message>
+        <source>Support TALLY</source>
+        <translation>TALLY unterstützen</translation>
+    </message>
+    <message>
+        <source>TALLY is free and made after hours. If you like it, you can buy its author a coffee.</source>
+        <translation>TALLY ist kostenlos und entsteht in der Freizeit. Wenn er dir gefällt, kannst du seinem Autor einen Kaffee spendieren.</translation>
+    </message>
+    <message>
+        <source>Sure</source>
+        <translation>Gern</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Später</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Nie</translation>
     </message>
     <message>
         <source>No tagged pictures were found in B.LAIR_QT's library or the folders of the settings.
@@ -331,14 +357,6 @@ Ohne Bibliothek kann die WD14-Erweiterung allein Danbooru-Tags vorschlagen: WD14
     <message>
         <source>&lt;p&gt;Download 379 MB into %1 now?&lt;/p&gt;</source>
         <translation>&lt;p&gt;Jetzt 379 MB nach %1 herunterladen?&lt;/p&gt;</translation>
-    </message>
-    <message>
-        <source>Downloading WD14: %1 of %2 MB</source>
-        <translation>Lade WD14: %1 von %2 MB</translation>
-    </message>
-    <message>
-        <source>WD14 was not downloaded: %1</source>
-        <translation>WD14 wurde nicht heruntergeladen: %1</translation>
     </message>
     <message>
         <source>WD14 is downloaded and on.</source>

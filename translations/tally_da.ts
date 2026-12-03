@@ -209,26 +209,52 @@
         <translation>Stop</translation>
     </message>
     <message>
-        <source>The CLIP model is missing.</source>
-        <translation>CLIP-modellen mangler.</translation>
+        <source>WD14</source>
+        <translation>WD14</translation>
     </message>
     <message>
-        <source>CLIP model missing</source>
-        <translation>CLIP-model mangler</translation>
+        <source>Download the CLIP model?</source>
+        <translation>Hent CLIP-modellen?</translation>
     </message>
     <message>
-        <source>TALLY compares pictures with OpenAI's CLIP, which it cannot find.
-
-Put %1 into:
-%2
-
-and start TALLY again. tools/export_clip_onnx.py makes it from OpenAI's ViT-B-32.pt.</source>
-        <translation>TALLY sammenligner billeder med OpenAIs CLIP, som det ikke kan finde.
-
-Læg %1 i:
-%2
-
-og start TALLY igen. tools/export_clip_onnx.py laver den ud fra OpenAIs ViT-B-32.pt.</translation>
+        <source>&lt;p&gt;TALLY compares pictures with &lt;b&gt;CLIP ViT-B/32&lt;/b&gt; by OpenAI, under the MIT licence. TALLY does not contain it: it downloads it once (335 MB) from TALLY's release on GitHub, where it is OpenAI's weights made into the format TALLY runs, and checks its SHA-256.&lt;/p&gt;&lt;p&gt;According to its &lt;a href="https://github.com/openai/CLIP/blob/main/model-card.md"&gt;model card&lt;/a&gt;, CLIP is a research model, tested mostly on photographs, so it can be wrong about drawings. TALLY uses it only here, to compare your pictures.&lt;/p&gt;&lt;p&gt;Download it into %1 now?&lt;/p&gt;</source>
+        <translation>&lt;p&gt;TALLY sammenligner billeder med &lt;b&gt;CLIP ViT-B/32&lt;/b&gt; fra OpenAI, under MIT-licensen. TALLY indeholder den ikke: den henter den én gang (335 MB) fra TALLYs udgivelse på GitHub, hvor OpenAIs vægte ligger i det format, TALLY kører, og tjekker dens SHA-256.&lt;/p&gt;&lt;p&gt;Ifølge dens &lt;a href="https://github.com/openai/CLIP/blob/main/model-card.md"&gt;modelkort&lt;/a&gt; er CLIP en forskningsmodel, mest afprøvet på fotos, så den kan tage fejl af tegninger. TALLY bruger den kun her, til at sammenligne dine billeder.&lt;/p&gt;&lt;p&gt;Hent den til %1 nu?&lt;/p&gt;</translation>
+    </message>
+    <message>
+        <source>TALLY needs the CLIP model to compare pictures: Learn again (F5) asks once more.</source>
+        <translation>TALLY har brug for CLIP-modellen for at sammenligne billeder: Lær igen (F5) spørger igen.</translation>
+    </message>
+    <message>
+        <source>CLIP</source>
+        <translation>CLIP</translation>
+    </message>
+    <message>
+        <source>Downloading %1: %2 of %3 MB</source>
+        <translation>Henter %1: %2 af %3 MB</translation>
+    </message>
+    <message>
+        <source>%1 was not downloaded: %2</source>
+        <translation>%1 blev ikke hentet: %2</translation>
+    </message>
+    <message>
+        <source>Support TALLY</source>
+        <translation>Støt TALLY</translation>
+    </message>
+    <message>
+        <source>TALLY is free and made after hours. If you like it, you can buy its author a coffee.</source>
+        <translation>TALLY er gratis og laves i fritiden. Hvis du kan lide det, kan du give dets forfatter en kop kaffe.</translation>
+    </message>
+    <message>
+        <source>Sure</source>
+        <translation>Gerne</translation>
+    </message>
+    <message>
+        <source>Later</source>
+        <translation>Senere</translation>
+    </message>
+    <message>
+        <source>Never</source>
+        <translation>Aldrig</translation>
     </message>
     <message>
         <source>No tagged pictures were found in B.LAIR_QT's library or the folders of the settings.
@@ -331,14 +357,6 @@ Uden bibliotek kan WD14-tilføjelsen selv foreslå Danbooru-tags: WD14-tilføjel
     <message>
         <source>&lt;p&gt;Download 379 MB into %1 now?&lt;/p&gt;</source>
         <translation>&lt;p&gt;Hent 379 MB til %1 nu?&lt;/p&gt;</translation>
-    </message>
-    <message>
-        <source>Downloading WD14: %1 of %2 MB</source>
-        <translation>Henter WD14: %1 af %2 MB</translation>
-    </message>
-    <message>
-        <source>WD14 was not downloaded: %1</source>
-        <translation>WD14 blev ikke hentet: %1</translation>
     </message>
     <message>
         <source>WD14 is downloaded and on.</source>

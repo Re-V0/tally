@@ -1,0 +1,97 @@
+# Publishes a release: for a v* tag, builds every package (build.yml) and
+# attaches them to a GitHub release. By hand: Actions -> "Release packages"
+# -> Run workflow, with an existing tag.
+
+name: Release packages
+
+on:
+  push:
+    tags: ['v*']
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: 'Existing tag to build, for example v0.2.0'
+        required: true
+
+permissions:
+  contents: read
+
+env:
+  TAG: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+jobs:
+  # A tag whose files still carry the previous version would publish
+  # packages named and versioned wrongly; stop before building anything.
+  check:
+    name: Version matches the tag
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+
+      - name: Compare version numbers
+        run: |
+          version="${TAG#v}"
+          grep -q "^project(tally VERSION ${version} " CMakeLists.txt || { echo "CMakeLists.txt is not at ${version}"; exit 1; }
+          grep -qx "pkgver=${version}" PKGBUILD || { echo "PKGBUILD is not at ${version}"; exit 1; }
+          grep -q "<release version=\"${version}\"" data/io.github.re_v0.Tally.metainfo.xml || { echo "the metainfo has no ${version} release"; exit 1; }
+
+  build:
+    needs: check
+    uses: ./.github/workflows/build.yml
+    with:
+      ref: ${{ github.event_name == 'workflow_dispatch' && inputs.tag || github.ref_name }}
+
+  release:
+    name: Publish release
+    needs: build
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ env.TAG }}
+
+      - uses: actions/download-artifact@v8
+        with:
+          path: dist
+          merge-multiple: true
+
+      # Every file gets a detached signature (.sig) by the packages' key,
+      # checked before anything is published: pacman -U <address> looks
+      # for <address>.sig.
+      - name: Sign the packages
+        env:
+          SIGNING_KEY: ${{ secrets.PKG_SIGNING_KEY }}
+          SIGNING_PASSPHRASE: ${{ secrets.PKG_SIGNING_PASSPHRASE }}
+        run: |
+          export GNUPGHOME="$(mktemp -d)"
+          printf '%s\n' "$SIGNING_KEY" | gpg --batch --import
+          for file in dist/*; do
+            printf '%s' "$SIGNING_PASSPHRASE" | gpg --batch --yes --pinentry-mode loopback --passphrase-fd 0 \
+              --local-user 8E5BE1576DAA07CFFBE4FE66BCFC9EF7CA9E68B7 --detach-sign --no-armor "$file"
+          done
+          # Checked by the key's fingerprint (also in the README and in
+          # packaging/re-v0-packages.asc), not by a file of the tag: an older
+          # tag has none.
+          for file in dist/*.sig; do
+            gpg --batch --status-fd 1 --verify "$file" "${file%.sig}" | grep -q "VALIDSIG 8E5BE1576DAA07CFFBE4FE66BCFC9EF7CA9E68B7"
+          done
+          rm -rf "$GNUPGHOME"
+          ls -l dist
+
+      # Release notes = the tagged commit's message, minus its trailers.
+      # Re-running the workflow replaces the files of an existing release.
+      - name: Create or update the release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git log -1 --format=%B | grep -vE '^(Co-Authored-By|Claude-Session):' > notes.md
+          ls -l dist
+          if gh release view "$TAG" >/dev/null 2>&1; then
+            gh release upload "$TAG" dist/* --clobber
+          else
+            gh release create "$TAG" dist/* --title "${TAG#v}" --notes-file notes.md --verify-tag
+          fi

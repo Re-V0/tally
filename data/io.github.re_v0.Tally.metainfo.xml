@@ -1,0 +1,53 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- Copyright (c) 2026 re-v0 -->
+<component type="desktop-application">
+  <id>io.github.re_v0.Tally</id>
+  <name>TALLY</name>
+  <summary>Suggests tags for your pictures from your own library</summary>
+  <developer id="io.github.re_v0">
+    <name>re-v0</name>
+  </developer>
+  <metadata_license>CC0-1.0</metadata_license>
+  <project_license>MPL-2.0</project_license>
+  <description>
+    <p>
+      TALLY – Tagging Assistant for Local Libraries (Yours) – is a companion
+      of B.LAIR_QT. It learns from the tags of the pictures in B.LAIR_QT's
+      library, or in any folder with B.LAIR_QT's tags files, suggests tags for
+      the pictures of another folder, and lets you accept them. The accepted
+      tags are written next to the pictures, or the pictures go into
+      B.LAIR_QT's folder with them, ready for its import.
+    </p>
+    <p>
+      Everything runs on your computer. Pictures are compared with OpenAI's
+      CLIP model (MIT licence, 335 MB, downloaded after asking, not part of
+      TALLY). An optional add-on, SmilingWolf's WD14 tagger (Apache-2.0,
+      379 MB, likewise), suggests Danbooru's tags even with no library at all.
+    </p>
+  </description>
+  <launchable type="desktop-id">io.github.re_v0.Tally.desktop</launchable>
+  <url type="homepage">https://github.com/Re-V0/tally</url>
+  <url type="vcs-browser">https://github.com/Re-V0/tally</url>
+  <url type="donation">https://buymeacoffee.com/re_v0</url>
+  <screenshots>
+    <screenshot type="default">
+      <image>https://raw.githubusercontent.com/Re-V0/tally/main/docs/screenshot-review.webp</image>
+      <caption>Suggestions for a picture, with the similar pictures of the library behind them</caption>
+    </screenshot>
+  </screenshots>
+  <content_rating type="oars-1.1"/>
+  <supports>
+    <control>pointing</control>
+    <control>keyboard</control>
+  </supports>
+  <releases>
+    <release version="0.2.0" date="2026-12-03">
+      <description>
+        <p>First public release. Suggestions from your library, the optional
+        WD14 add-on, writing tags files or moving the pictures into
+        B.LAIR_QT's folder, B.LAIR_QT's themes, and English, Polish, German,
+        Danish and Russian. The CLIP model is downloaded after asking.</p>
+      </description>
+    </release>
+  </releases>
+</component>

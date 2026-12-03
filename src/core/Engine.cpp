@@ -44,6 +44,13 @@ Engine::Engine(QString databasePath, QString modelPath, QObject *parent)
 
 Engine::~Engine() = default;
 
+void Engine::setClipModel(const QString &model)
+{
+    if (model != m_modelPath)
+        m_encoder.reset();
+    m_modelPath = model;
+}
+
 void Engine::setWd14(const QString &model, const QString &labels)
 {
     if (model != m_wd14Model || labels != m_wd14Labels)
