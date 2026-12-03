@@ -56,6 +56,10 @@ private:
     void offerSupport();
     bool wd14On() const;
     void sendWd14ToEngine();
+    // The add-on turned off: WD14 at work in the background stops.
+    void stopWd14InBackground();
+    // WD14's look at the folder, interrupted by learning, taken up again.
+    void resumeWd14();
 
     void onLearnt(std::shared_ptr<const TagModel> model, const QVector<TagModel::Trial> &trials,
                   const Engine::LearnReport &report);
@@ -102,6 +106,8 @@ private:
     QString m_folder;
     bool m_busy = false;
     bool m_background = false;   // WD14 still at work, the pictures are there
+    bool m_wd14Interrupted = false;   // ...and a new job stopped it before the end
+    bool m_quietStop = false;    // stopped by turning WD14 off: no "Stopped." then
     int m_pending = 0;
     bool m_filling = false;
     QCache<QString, QPixmap> m_thumbs{300};

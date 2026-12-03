@@ -14,6 +14,9 @@
 #include <QFile>
 #include <QFileInfo>
 
+#include <filesystem>
+#include <system_error>
+
 namespace Mover {
 
 namespace {
@@ -24,6 +27,27 @@ bool systemTrash(const QString &path)
 }
 
 bool (*g_trash)(const QString &) = systemTrash;
+
+std::filesystem::path native(const QString &path)
+{
+#ifdef Q_OS_WIN
+    return std::filesystem::path(path.toStdWString());
+#else
+    return std::filesystem::path(QFile::encodeName(path).toStdString());
+#endif
+}
+
+// A rename and nothing else. QFile::rename, where a rename cannot be done
+// (another filesystem), copies the file itself and deletes the original
+// outright: no check, no trash. This one just fails there.
+bool renameOnly(const QString &from, const QString &to)
+{
+    if (QFileInfo::exists(to))
+        return false;
+    std::error_code error;
+    std::filesystem::rename(native(from), native(to), error);
+    return !error;
+}
 
 } // namespace
 
@@ -94,7 +118,7 @@ Result move(const QString &path, const QString &folder, const QStringList &tags,
 
     const QString target = freeName(folder, source.fileName());
 
-    bool renamed = !keep && QFile::rename(path, target);
+    bool renamed = !keep && renameOnly(path, target);
     if (!renamed) {
         // Another filesystem: a copy, checked, before anything is removed.
         const QByteArray md5 = Preprocess::md5Of(path);
@@ -107,7 +131,7 @@ Result move(const QString &path, const QString &folder, const QStringList &tags,
     const Sidecar::WriteResult written = Sidecar::merge(target, oldTags + tags);
     if (!written.ok) {
         if (renamed)
-            QFile::rename(target, path);
+            renameOnly(target, path);
         else
             QFile::remove(target);
         QFile::remove(Sidecar::pathFor(target));

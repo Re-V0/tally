@@ -41,6 +41,15 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.2.1" date="2026-12-03">
+      <description>
+        <p>Fixes. Moving onto another disk copies, checks and sends the
+        original to the trash again, instead of deleting it. ◀ Previous no
+        longer closes TALLY when there are no pictures. Turning WD14 off stops
+        it; learning again no longer stops it for the rest of the folder.
+        Tags changed after copying can be moved or written again.</p>
+      </description>
+    </release>
     <release version="0.2.0" date="2026-12-03">
       <description>
         <p>First public release. Suggestions from your library, the optional

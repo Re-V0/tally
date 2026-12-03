@@ -396,17 +396,32 @@ void Engine::scan(const QString &folder)
     // WD14 is slow on a CPU: the pictures are there to review meanwhile, and
     // its tags join them as they come.
     emit picturesRead(folder, int(paths.size()));
-    if (!m_cancel && (!m_wd14Model.isEmpty() || m_wd14)) {
-        QString error;
-        wd14For(paths, &error, tr("WD14 is looking at the pictures"),
-                [&](const QVector<int> &rows, const QVector<QVector<Wd14Tag>> &all) {
-                    QVector<QPair<QString, QVector<Wd14Tag>>> tags;
-                    for (int row : rows)
-                        tags.append({paths[row], all[row]});
-                    emit wd14Ready(tags);
-                });
-        if (!error.isEmpty())
-            emit notice(error);
-    }
+    wd14Pass(paths);
     emit scanFinished(folder, m_cancel ? -1 : int(paths.size()));
+}
+
+void Engine::lookWithWd14(const QString &folder, const QStringList &paths)
+{
+    m_cancel = false;
+    if (!ensureEncoder())
+        return;
+    emit picturesRead(folder, int(paths.size()));
+    wd14Pass(paths);
+    emit scanFinished(folder, m_cancel ? -1 : int(paths.size()));
+}
+
+void Engine::wd14Pass(const QStringList &paths)
+{
+    if (m_cancel || (m_wd14Model.isEmpty() && !m_wd14))
+        return;
+    QString error;
+    wd14For(paths, &error, tr("WD14 is looking at the pictures"),
+            [&](const QVector<int> &rows, const QVector<QVector<Wd14Tag>> &all) {
+                QVector<QPair<QString, QVector<Wd14Tag>>> tags;
+                for (int row : rows)
+                    tags.append({paths[row], all[row]});
+                emit wd14Ready(tags);
+            });
+    if (!error.isEmpty())
+        emit notice(error);
 }

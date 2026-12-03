@@ -114,10 +114,12 @@ MainWindow::MainWindow(QWidget *parent)
     });
     connect(m_engine, &Engine::scanFinished, this, [this](const QString &, int pictures) {
         const bool idle = jobDone();
+        const bool quiet = std::exchange(m_quietStop, false) && pictures < 0;
         if (idle) {
             m_background = false;
             setBusy(false);
-            m_status->setText(pictures < 0 ? tr("Stopped.") : tr("Pictures in the folder: %1").arg(pictures));
+            if (!quiet)
+                m_status->setText(pictures < 0 ? tr("Stopped.") : tr("Pictures in the folder: %1").arg(pictures));
         }
         updateCounts();
     });
@@ -385,9 +387,13 @@ void MainWindow::setBusy(bool busy)
 
 void MainWindow::queued()
 {
-    // Work in the background (WD14) gives way to the new job.
-    if (m_background)
+    // Work in the background (WD14) gives way to the new job; after learning
+    // it is taken up again (resumeWd14).
+    if (m_background) {
         m_engine->cancel();
+        m_background = false;
+        m_wd14Interrupted = true;
+    }
     ++m_pending;
     setBusy(true);
 }
@@ -400,6 +406,9 @@ bool MainWindow::jobDone()
 
 void MainWindow::onWd14Ready(const QVector<QPair<QString, QVector<Wd14Tag>>> &tags)
 {
+    // Tags on their way when the add-on was turned off.
+    if (!wd14On())
+        return;
     const int current = currentRow();
     bool showCurrentAgain = false;
     for (const auto &[path, list] : tags) {
@@ -476,12 +485,15 @@ void MainWindow::onLearnt(std::shared_ptr<const TagModel> model, const QVector<T
     if (!idle)
         return;
     const bool rescan = std::exchange(m_rescanAfterLearning, false);
+    const bool resume = std::exchange(m_wd14Interrupted, false);
     if (rescan && !m_folder.isEmpty()) {
         openFolder(m_folder);
     } else if (m_folder.isEmpty()) {
         const QString last = QSettings().value(kLastFolder).toString();
         if (!last.isEmpty() && QFileInfo(last).isDir())
             openFolder(last);
+    } else if (resume && wd14On()) {
+        resumeWd14();
     }
 }
 
@@ -528,6 +540,7 @@ void MainWindow::onFailed(const QString &message)
     if (!jobDone())
         return;   // a newer job is under way
     m_background = false;
+    m_wd14Interrupted = false;
     setBusy(false);
     m_status->setText(message);
     if (message != tr("Stopped."))
@@ -553,7 +566,32 @@ void MainWindow::openFolder(const QString &folder)
     showCurrent();
     sendWd14ToEngine();
     queued();
+    m_wd14Interrupted = false;   // the scan looks with WD14 anew
     QMetaObject::invokeMethod(m_engine, [engine = m_engine, folder] { engine->scan(folder); }, Qt::QueuedConnection);
+}
+
+void MainWindow::resumeWd14()
+{
+    QStringList paths;
+    for (int i = 0; i < m_model->size(); ++i) {
+        if (m_model->item(i).error.isEmpty())
+            paths.append(m_model->item(i).path);
+    }
+    if (paths.isEmpty() || m_folder.isEmpty())
+        return;
+    sendWd14ToEngine();
+    queued();
+    QMetaObject::invokeMethod(
+        m_engine, [engine = m_engine, folder = m_folder, paths] { engine->lookWithWd14(folder, paths); },
+        Qt::QueuedConnection);
+}
+
+void MainWindow::stopWd14InBackground()
+{
+    if (!m_background)
+        return;
+    m_quietStop = true;
+    m_engine->cancel();
 }
 
 void MainWindow::openSettings()
@@ -777,7 +815,8 @@ void MainWindow::onTagChanged(QListWidgetItem *item)
         it.accepted.remove(tag);
         it.rejected.insert(tag);
     }
-    if (it.status == TallyDb::Written || it.status == TallyDb::Skipped)
+    // Changed after writing or copying: to be written or moved again.
+    if (it.status == TallyDb::Written || it.status == TallyDb::Copied || it.status == TallyDb::Skipped)
         it.status = TallyDb::Reviewed;
     store(row);
     updateCounts();
@@ -795,7 +834,7 @@ void MainWindow::addTag()
         it.touched = true;
         it.accepted.insert(tag);
         it.rejected.remove(tag);
-        if (it.status == TallyDb::Written || it.status == TallyDb::Skipped)
+        if (it.status == TallyDb::Written || it.status == TallyDb::Copied || it.status == TallyDb::Skipped)
             it.status = TallyDb::Reviewed;
         store(row);
     }
@@ -850,9 +889,13 @@ void MainWindow::acceptConfidentForSelected()
 
 void MainWindow::step(int delta)
 {
+    // Nothing to step through: std::clamp with an upper bound below its
+    // lower one is undefined (and aborts with _GLIBCXX_ASSERTIONS).
+    if (m_model->size() == 0)
+        return;
     const int row = currentRow();
     const int next = std::clamp(row + delta, 0, m_model->size() - 1);
-    if (m_model->size() == 0 || next == row)
+    if (next == row)
         return;
     m_grid->setCurrentIndex(m_model->index(next));
     m_grid->selectionModel()->select(m_model->index(next), QItemSelectionModel::ClearAndSelect);
@@ -1168,6 +1211,7 @@ void MainWindow::editWd14()
         startLearning();
     } else if (turnOff && box.clickedButton() == turnOff) {
         s.setValue(QStringLiteral("wd14/on"), false);
+        stopWd14InBackground();
         sendWd14ToEngine();
         m_model->dropWd14();
         m_wd14Samples.clear();
@@ -1180,9 +1224,10 @@ void MainWindow::editWd14()
                                       .arg(QDir::toNativeSeparators(QFileInfo(Paths::wd14Model()).absolutePath())))
             != QMessageBox::Yes)
             return;
+        s.setValue(QStringLiteral("wd14/on"), false);
+        stopWd14InBackground();
         QFile::remove(Paths::wd14Model());
         QFile::remove(Paths::wd14Labels());
-        s.setValue(QStringLiteral("wd14/on"), false);
         sendWd14ToEngine();
         m_model->dropWd14();
         m_wd14Samples.clear();

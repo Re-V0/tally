@@ -67,6 +67,9 @@ public:
 public slots:
     void learn(const Engine::LearnOptions &options);
     void scan(const QString &folder);
+    // Only WD14's part of a scan, for pictures read already: when a scan's
+    // WD14 was interrupted by learning. Signals as a scan does.
+    void lookWithWd14(const QString &folder, const QStringList &paths);
     // The WD14 add-on: on with these files, or off (empty paths).
     void setWd14(const QString &model, const QString &labels);
     // The CLIP model, downloaded after the start.
@@ -107,6 +110,8 @@ private:
     QVector<QVector<Wd14Tag>> wd14For(const QStringList &paths, QString *error, const QString &what = {},
                                       const Wd14Ready &ready = {});
     bool ensureWd14(QString *error);
+    // WD14 on these pictures, handing its tags over as wd14Ready.
+    void wd14Pass(const QStringList &paths);
 
     QString m_databasePath;
     QString m_modelPath;

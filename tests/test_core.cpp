@@ -23,6 +23,8 @@
 #include <QSqlQuery>
 #include <QTemporaryDir>
 #include <QSettings>
+#include <QStandardPaths>
+#include <QStorageInfo>
 #include <QTest>
 #include <QTimeZone>
 
@@ -193,6 +195,32 @@ private slots:
         QVERIFY(!Mover::move(r.newPath, library, {}).ok);
         QVERIFY(QFile::exists(r.newPath));
         QVERIFY(!Mover::move(from, library, {}).ok);
+    }
+
+    void movingToAnotherDiskChecksAndTrashes()
+    {
+        // Needs two filesystems: the temporary folder (often tmpfs) and the
+        // home folder's cache. Where they are one, there is nothing to see.
+        QTemporaryDir here;
+        const QString cache = QStandardPaths::writableLocation(QStandardPaths::GenericCacheLocation);
+        QDir().mkpath(cache);
+        QTemporaryDir there(cache + QStringLiteral("/tally-test-XXXXXX"));
+        QVERIFY(here.isValid() && there.isValid());
+        if (QStorageInfo(here.path()).device() == QStorageInfo(there.path()).device())
+            QSKIP("the temporary folder and the cache are on the same filesystem");
+
+        const QString from = picture(here.filePath(QStringLiteral("kot.png")));
+        writeFile(Sidecar::pathFor(from), "old");
+        const QByteArray md5 = Preprocess::md5Of(from);
+        const int trashedBefore = s_trashed;
+        const Mover::Result r = Mover::move(from, there.path(), {QStringLiteral("cat")});
+        QVERIFY2(r.ok, qPrintable(r.error));
+        // Not deleted by a rename's fallback: copied, checked, to the trash.
+        QCOMPARE(s_trashed, trashedBefore + 1);
+        QVERIFY(!QFile::exists(from));
+        QVERIFY(!QFile::exists(Sidecar::pathFor(from)));
+        QCOMPARE(Preprocess::md5Of(r.newPath), md5);
+        QCOMPARE(Sidecar::read(r.newPath), (QStringList{"old", "cat"}));
     }
 
     void metaTagsAreNotUsable()

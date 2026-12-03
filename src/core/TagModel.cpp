@@ -71,6 +71,8 @@ TagModel::Guess TagModel::guess(const float *query, const QByteArray &md5, int e
     if (exclude >= 0 && exclude < n)
         order.erase(order.begin() + exclude);
     const int k = std::min<int>(params.neighbours, int(order.size()));
+    if (k <= 0)
+        return out;
     std::partial_sort(order.begin(), order.begin() + k, order.end(),
                       [&](int a, int b) { return similarity[size_t(a)] > similarity[size_t(b)]; });
     order.resize(size_t(k));
