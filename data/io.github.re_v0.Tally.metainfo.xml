@@ -41,6 +41,13 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.4.0" date="2026-12-03">
+      <description>
+        <p>TALLY for Windows: a portable zip with its own Qt and ONNX
+        Runtime. It finds B.LAIR_QT for Windows' library and settings where
+        B.LAIR_QT keeps them there.</p>
+      </description>
+    </release>
     <release version="0.3.0" date="2026-12-03">
       <description>
         <p>Moving pictures into B.LAIR_QT's folder can add them, with their
