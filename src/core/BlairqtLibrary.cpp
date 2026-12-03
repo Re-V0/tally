@@ -7,6 +7,7 @@
 
 #include "BlairqtLibrary.h"
 
+#include "Paths.h"
 #include "Preprocess.h"
 #include "Sidecar.h"
 #include "Sources.h"
@@ -79,13 +80,21 @@ QString BlairqtLibrary::pathUnder(const QString &root, const QString &file)
     if (root.isEmpty())
         return cleanFile;
     const QString cleanRoot = QDir::cleanPath(root);
-    if (cleanFile.startsWith(cleanRoot + QLatin1Char('/')))
-        return cleanFile;
+    // The part below the folder, after the folder as B.LAIR_QT writes it (on
+    // Windows also in its case).
+    const auto under = [&cleanRoot](const QString &folder, const QString &path) {
+        const QString rest = path.mid(folder.size());
+        return cleanRoot.endsWith(QLatin1Char('/')) || rest.startsWith(QLatin1Char('/'))
+                   ? cleanRoot + rest
+                   : cleanRoot + QLatin1Char('/') + rest;
+    };
+    if (Paths::isInside(cleanFile, cleanRoot))
+        return under(cleanRoot, cleanFile);
     const QString canonicalRoot = QFileInfo(cleanRoot).canonicalFilePath();
     const QString canonicalFile = QFileInfo(cleanFile).canonicalFilePath();
-    if (canonicalRoot.isEmpty() || !canonicalFile.startsWith(canonicalRoot + QLatin1Char('/')))
+    if (canonicalRoot.isEmpty() || !Paths::isInside(canonicalFile, canonicalRoot))
         return cleanFile;
-    return cleanRoot + canonicalFile.mid(canonicalRoot.size());
+    return under(canonicalRoot, canonicalFile);
 }
 
 BlairqtLibrary::Outcome BlairqtLibrary::add(const QString &path, QString *error)

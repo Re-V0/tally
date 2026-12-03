@@ -8,6 +8,7 @@
 #pragma once
 
 #include <QString>
+#include <QVariant>
 
 namespace Paths {
 
@@ -16,9 +17,12 @@ namespace Paths {
 QString blairqtLibrary();
 
 // B.LAIR_QT's theme file and settings, next to whichever library is found
-// (or where B.LAIR_QT keeps them on this system).
+// (or where B.LAIR_QT keeps them on this system). On Windows its settings
+// are a registry key, as QSettings keeps them there.
 QString blairqtTheme();
 QString blairqtSettings();
+// One of B.LAIR_QT's settings ("downloadDir", "language"...).
+QVariant blairqtSetting(const QString &key);
 // B.LAIR_QT's download folder (its library's root), from its settings, else
 // B.LAIR_QT's default (~/Pictures/blairqt); empty without B.LAIR_QT.
 QString blairqtDownloadDir();
@@ -26,6 +30,19 @@ QString blairqtDownloadDir();
 // The library TALLY learns from and adds to: the one chosen in the settings
 // while that file is there, else blairqtLibrary().
 QString blairqtLibraryInUse();
+
+// Paths as the system compares them: without regard to case on Windows.
+inline Qt::CaseSensitivity pathCase()
+{
+#ifdef Q_OS_WIN
+    return Qt::CaseInsensitive;
+#else
+    return Qt::CaseSensitive;
+#endif
+}
+// `path` lies inside `folder` (both absolute, with "/").
+bool isInside(const QString &path, const QString &folder);
+bool samePath(const QString &a, const QString &b);
 
 // TALLY's cache database (vectors, review progress).
 QString cacheDatabase();

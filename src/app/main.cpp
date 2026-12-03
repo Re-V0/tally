@@ -26,13 +26,15 @@ int main(int argc, char *argv[])
                                                  QIcon(QStringLiteral(":/io.github.re_v0.Tally.svg"))));
 
     // The language chosen (or the system's, or B.LAIR_QT's): Qt's own texts
-    // and TALLY's, installed, else built next to the program.
+    // and TALLY's: installed (Linux), in the translations folder next to the program
+    // (the Windows zip), else built next to the program.
     const QLocale locale(Appearance::effectiveLanguage());
     QLocale::setDefault(locale);
     QTranslator qt, own;
     if (qt.load(locale, QStringLiteral("qtbase"), QStringLiteral("_"), QLibraryInfo::path(QLibraryInfo::TranslationsPath)))
         QApplication::installTranslator(&qt);
     for (const QString &dir : {QApplication::applicationDirPath() + QStringLiteral("/../share/tally/translations"),
+                               QApplication::applicationDirPath() + QStringLiteral("/translations"),
                                QApplication::applicationDirPath()}) {
         if (own.load(locale, QStringLiteral("tally"), QStringLiteral("_"), dir)) {
             QApplication::installTranslator(&own);

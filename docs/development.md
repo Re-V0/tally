@@ -10,7 +10,7 @@
 | `tests/test_core.cpp` | the tests of `src/core/` (Qt Test), no ONNX Runtime needed |
 | `tools/export_clip_onnx.py` | makes the CLIP model from OpenAI's weights |
 | `translations/` | `.ts` files, kept by hand |
-| `packaging/` | the package check, ONNX Runtime for Ubuntu 24.04, the signing key |
+| `packaging/` | the package check, ONNX Runtime for Ubuntu 24.04 and Windows, the Windows zip's README, notice and icon resource, the signing key |
 
 ## Building
 
@@ -31,6 +31,30 @@ cmake -S . -B build -G Ninja -DTALLY_ONNXRUNTIME_DIR="$PWD/onnxruntime"
 
 It is installed into `<prefix>/lib/tally` and found through the program's
 RUNPATH (`$ORIGIN/../lib/tally`).
+
+### Windows
+
+Visual Studio 2022 (MSVC), Qt 6 for `msvc2022_64` (with `qtimageformats`
+for WebP), CMake and Ninja, in a Developer PowerShell:
+
+```powershell
+pwsh packaging\fetch-onnxruntime.ps1 "$PWD\onnxruntime"
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release "-DTALLY_ONNXRUNTIME_DIR=$PWD\onnxruntime"
+cmake --build build
+$env:QT_QPA_PLATFORM = 'offscreen'; ctest --test-dir build
+cmake --install build --prefix dist\tally
+windeployqt --release --compiler-runtime --no-translations --svg dist\tally\tally.exe
+```
+
+`dist\tally` is then the portable folder the release zips: `tally.exe`,
+`onnxruntime.dll`, `translations\`, `licenses\` and Qt. `.github/workflows/build.yml`
+does the same and checks the zip: its files, every DLL they import, and a
+start with Qt's own installation out of reach.
+
+B.LAIR_QT for Windows keeps its library in `%APPDATA%\blairqt\blairqt` and
+its settings in the registry (`HKEY_CURRENT_USER\Software\blairqt\blairqt`);
+`src/core/Paths.cpp` reads them there. Paths are compared without regard to
+case (`Paths::pathCase()`).
 
 The tests never touch your settings or your trash: they keep their settings in
 a temporary folder, and moving "to the trash" in them only deletes the test's

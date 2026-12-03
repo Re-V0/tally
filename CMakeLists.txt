@@ -10,6 +10,16 @@ set(CMAKE_AUTOMOC ON)
 set(CMAKE_AUTORCC ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+if(MSVC)
+    # The sources are UTF-8 ("…", "◀" in tr() strings). Without /utf-8 MSVC
+    # reads them in the local code page and no translation ever matches.
+    add_compile_options(/utf-8)
+endif()
+if(WIN32)
+    # windows.h (for the hidden tags files) without min()/max() macros.
+    add_compile_definitions(NOMINMAX WIN32_LEAN_AND_MEAN)
+endif()
+
 option(TALLY_BUILD_APP "Build the program (needs ONNX Runtime)" ON)
 option(TALLY_BUILD_TESTS "Build the tests" ON)
 
@@ -84,29 +94,61 @@ if(TALLY_BUILD_APP)
     qt_add_translations(tally TS_FILES translations/tally_pl.ts translations/tally_de.ts
                         translations/tally_da.ts translations/tally_ru.ts LUPDATE_OPTIONS -no-obsolete
                         QM_FILES_OUTPUT_VARIABLE TALLY_QM)
-    # Installed as GNOME expects it, under the app ID.
-    include(GNUInstallDirs)
-    set(TALLY_APP_ID io.github.re_v0.Tally)
-    install(TARGETS tally RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
-    install(FILES ${TALLY_QM} DESTINATION ${CMAKE_INSTALL_DATADIR}/tally/translations)
-    install(FILES data/${TALLY_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
-    install(FILES data/${TALLY_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
-    install(FILES data/icons/hicolor/scalable/apps/${TALLY_APP_ID}.svg
-            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
-    install(FILES data/icons/hicolor/symbolic/apps/${TALLY_APP_ID}-symbolic.svg
-            DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)
-    install(PROGRAMS tools/export_clip_onnx.py DESTINATION ${CMAKE_INSTALL_DATADIR}/tally/tools)
-    install(FILES LICENSE NOTICE.md DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tally)
-    install(DIRECTORY LICENSES DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tally)
-    if(TALLY_ONNXRUNTIME_DIR)
-        # The shipped ONNX Runtime, found by the program through its RUNPATH.
-        install(DIRECTORY ${TALLY_ONNXRUNTIME_DIR}/lib/ DESTINATION lib/tally
-                FILES_MATCHING PATTERN "libonnxruntime.so*")
-        install(FILES ${TALLY_ONNXRUNTIME_DIR}/LICENSE
-                DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tally RENAME LICENSE-onnxruntime OPTIONAL)
+    if(WIN32)
+        # A portable folder: tally.exe with everything it reads next to it
+        # (the Windows zip; windeployqt adds Qt). No console window.
+        if(NOT TALLY_ONNXRUNTIME_DIR)
+            message(FATAL_ERROR "On Windows, TALLY_ONNXRUNTIME_DIR names Microsoft's ONNX Runtime: "
+                                "pwsh packaging/fetch-onnxruntime.ps1 <dir>")
+        endif()
+        set_target_properties(tally PROPERTIES WIN32_EXECUTABLE ON)
+        enable_language(RC)
+        configure_file(packaging/windows/tally.rc.in "${CMAKE_CURRENT_BINARY_DIR}/tally.rc" @ONLY)
+        target_sources(tally PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/tally.rc")
+        install(TARGETS tally RUNTIME DESTINATION .)
+        install(FILES ${TALLY_QM} DESTINATION translations)
+        install(FILES ${TALLY_ONNXRUNTIME_DIR}/lib/onnxruntime.dll
+                      ${TALLY_ONNXRUNTIME_DIR}/lib/onnxruntime_providers_shared.dll DESTINATION .)
+
+        # The zip carries Qt and ONNX Runtime, so their licenses too.
+        set(TALLY_QT_VERSION "${Qt6_VERSION}")
+        set(TALLY_QT_MAJOR "${Qt6_VERSION_MAJOR}")
+        set(TALLY_QT_MINOR "${Qt6_VERSION_MINOR}")
+        file(STRINGS packaging/fetch-onnxruntime.ps1 TALLY_ORT_LINE REGEX "^\\$version = ")
+        string(REGEX REPLACE ".*'([0-9.]+)'.*" "\\1" TALLY_ORT_VERSION "${TALLY_ORT_LINE}")
+        configure_file(packaging/windows/NOTICE-windows.txt.in "${CMAKE_CURRENT_BINARY_DIR}/licenses/NOTICE.txt" @ONLY)
+        install(FILES LICENSE DESTINATION licenses RENAME MPL-2.0.txt)
+        install(FILES NOTICE.md "${CMAKE_CURRENT_BINARY_DIR}/licenses/NOTICE.txt"
+                      packaging/windows/LGPL-3.0.txt packaging/windows/GPL-3.0.txt DESTINATION licenses)
+        install(DIRECTORY LICENSES/ DESTINATION licenses)
+        install(FILES ${TALLY_ONNXRUNTIME_DIR}/LICENSE DESTINATION licenses RENAME LICENSE-onnxruntime.txt)
         install(FILES ${TALLY_ONNXRUNTIME_DIR}/ThirdPartyNotices.txt
-                DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tally RENAME ThirdPartyNotices-onnxruntime.txt OPTIONAL)
-        set_target_properties(tally PROPERTIES INSTALL_RPATH "\$ORIGIN/../lib/tally")
+                DESTINATION licenses RENAME ThirdPartyNotices-onnxruntime.txt)
+    else()
+        # Installed as GNOME expects it, under the app ID.
+        include(GNUInstallDirs)
+        set(TALLY_APP_ID io.github.re_v0.Tally)
+        install(TARGETS tally RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR})
+        install(FILES ${TALLY_QM} DESTINATION ${CMAKE_INSTALL_DATADIR}/tally/translations)
+        install(FILES data/${TALLY_APP_ID}.desktop DESTINATION ${CMAKE_INSTALL_DATADIR}/applications)
+        install(FILES data/${TALLY_APP_ID}.metainfo.xml DESTINATION ${CMAKE_INSTALL_DATADIR}/metainfo)
+        install(FILES data/icons/hicolor/scalable/apps/${TALLY_APP_ID}.svg
+                DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/scalable/apps)
+        install(FILES data/icons/hicolor/symbolic/apps/${TALLY_APP_ID}-symbolic.svg
+                DESTINATION ${CMAKE_INSTALL_DATADIR}/icons/hicolor/symbolic/apps)
+        install(PROGRAMS tools/export_clip_onnx.py DESTINATION ${CMAKE_INSTALL_DATADIR}/tally/tools)
+        install(FILES LICENSE NOTICE.md DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tally)
+        install(DIRECTORY LICENSES DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tally)
+        if(TALLY_ONNXRUNTIME_DIR)
+            # The shipped ONNX Runtime, found by the program through its RUNPATH.
+            install(DIRECTORY ${TALLY_ONNXRUNTIME_DIR}/lib/ DESTINATION lib/tally
+                    FILES_MATCHING PATTERN "libonnxruntime.so*")
+            install(FILES ${TALLY_ONNXRUNTIME_DIR}/LICENSE
+                    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tally RENAME LICENSE-onnxruntime OPTIONAL)
+            install(FILES ${TALLY_ONNXRUNTIME_DIR}/ThirdPartyNotices.txt
+                    DESTINATION ${CMAKE_INSTALL_DATADIR}/licenses/tally RENAME ThirdPartyNotices-onnxruntime.txt OPTIONAL)
+            set_target_properties(tally PROPERTIES INSTALL_RPATH "\$ORIGIN/../lib/tally")
+        endif()
     endif()
 
     # Debian and Ubuntu: `cpack -G DEB` in the build folder, after building

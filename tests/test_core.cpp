@@ -7,6 +7,7 @@
 
 #include "BlairqtLibrary.h"
 #include "Mover.h"
+#include "Paths.h"
 #include "Preprocess.h"
 #include "Sidecar.h"
 #include "Support.h"
@@ -108,8 +109,10 @@ private slots:
 
     void initTestCase()
     {
-        // Settings of the tests' own, in a folder that goes away.
-        QSettings::setPath(QSettings::NativeFormat, QSettings::UserScope, s_settings.path());
+        // Settings of the tests' own, in a folder that goes away: as INI
+        // files, also on Windows, where they would be the registry's.
+        QSettings::setDefaultFormat(QSettings::IniFormat);
+        QSettings::setPath(QSettings::IniFormat, QSettings::UserScope, s_settings.path());
         QCoreApplication::setOrganizationName(QStringLiteral("tally-tests"));
         QCoreApplication::setApplicationName(QStringLiteral("tally-tests"));
 
@@ -310,8 +313,32 @@ private slots:
         QSqlDatabase::removeDatabase(QStringLiteral("blairqt-check"));
     }
 
+    void pathsInsideFolders()
+    {
+        QVERIFY(Paths::isInside(QStringLiteral("/a/b/c.png"), QStringLiteral("/a/b")));
+        QVERIFY(Paths::isInside(QStringLiteral("/a/b/c.png"), QStringLiteral("/a/b/")));
+        QVERIFY(Paths::isInside(QStringLiteral("/a/b"), QStringLiteral("/")));
+        QVERIFY(!Paths::isInside(QStringLiteral("/a/bc.png"), QStringLiteral("/a/b")));
+        QVERIFY(!Paths::isInside(QStringLiteral("/a/b"), QStringLiteral("/a/b")));
+        QVERIFY(!Paths::isInside(QStringLiteral("/a/b"), QString()));
+#ifdef Q_OS_WIN
+        // Windows' paths do not care about case; B.LAIR_QT's folder in its
+        // settings may be written otherwise than Windows lists it.
+        QVERIFY(Paths::isInside(QStringLiteral("C:/Pictures/Blair/x.png"), QStringLiteral("c:/pictures/blair")));
+        QVERIFY(Paths::samePath(QStringLiteral("C:/Pictures"), QStringLiteral("c:/PICTURES")));
+        QCOMPARE(BlairqtLibrary::pathUnder(QStringLiteral("c:/pictures/blair"), QStringLiteral("C:/Pictures/Blair/sub/x.png")),
+                 QStringLiteral("c:/pictures/blair/sub/x.png"));
+#else
+        QVERIFY(!Paths::isInside(QStringLiteral("/A/b/x.png"), QStringLiteral("/a/b")));
+        QVERIFY(!Paths::samePath(QStringLiteral("/a"), QStringLiteral("/A")));
+#endif
+    }
+
     void blairqtPathsAreWrittenFromItsFolder()
     {
+#ifdef Q_OS_WIN
+        QSKIP("QFile::link makes a shortcut (.lnk) on Windows, not a link the file system follows");
+#endif
         QTemporaryDir dir;
         const QString real = QFileInfo(dir.path()).canonicalFilePath() + QStringLiteral("/real");
         QVERIFY(QDir().mkpath(real + QStringLiteral("/sub")));

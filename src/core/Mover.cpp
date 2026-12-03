@@ -7,6 +7,7 @@
 
 #include "Mover.h"
 
+#include "Paths.h"
 #include "Preprocess.h"
 #include "Sidecar.h"
 
@@ -88,7 +89,7 @@ Result move(const QString &path, const QString &folder, const QStringList &tags,
         r.error = QStringLiteral("cannot make the folder %1").arg(folder);
         return r;
     }
-    if (QFileInfo(folder).canonicalFilePath() == source.canonicalPath()) {
+    if (Paths::samePath(QFileInfo(folder).canonicalFilePath(), source.canonicalPath())) {
         r.error = QStringLiteral("the picture is in that folder already");
         return r;
     }

@@ -1045,7 +1045,7 @@ void MainWindow::addToBlairqt()
     const auto inLibraryFolder = [&canonicalRoot](const QString &path) {
         const QString canonical = QFileInfo(path).canonicalFilePath();
         return !canonicalRoot.isEmpty()
-               && (canonical == canonicalRoot || canonical.startsWith(canonicalRoot + QLatin1Char('/')));
+               && (Paths::samePath(canonical, canonicalRoot) || Paths::isInside(canonical, canonicalRoot));
     };
     QSettings s;
     QString folder = s.value(QStringLiteral("move/lastFolder")).toString();
@@ -1059,7 +1059,7 @@ void MainWindow::addToBlairqt()
             folder = chosen;
         return !chosen.isEmpty();
     };
-    if ((folder.isEmpty() || QFileInfo(folder).canonicalFilePath() == here) && !pick())
+    if ((folder.isEmpty() || Paths::samePath(QFileInfo(folder).canonicalFilePath(), here)) && !pick())
         return;
 
     bool keep = s.value(QStringLiteral("move/keep"), false).toBool();
@@ -1069,7 +1069,7 @@ void MainWindow::addToBlairqt()
     bool addToLibrary = false;
     for (;;) {
         const QString canonicalFolder = QFileInfo(folder).canonicalFilePath();
-        if (canonicalFolder == here) {
+        if (Paths::samePath(canonicalFolder, here)) {
             QMessageBox::information(this, tr("Move to B.LAIR_QT's folder"),
                                      tr("That is the folder under review. Choose a folder of B.LAIR_QT's library."));
             if (!pick())

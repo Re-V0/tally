@@ -161,7 +161,7 @@ QString effectiveLanguage()
 {
     QString chosen = language();
     if (chosen == kAsBlairqt)
-        chosen = QSettings(Paths::blairqtSettings(), QSettings::IniFormat).value(QStringLiteral("language")).toString();
+        chosen = Paths::blairqtSetting(QStringLiteral("language")).toString();
     for (const auto &[code, name] : languages()) {
         if (code == chosen)
             return code;

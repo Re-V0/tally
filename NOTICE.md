@@ -80,6 +80,14 @@ licence and its third-party notices as
 `/usr/share/licenses/tally/LICENSE-onnxruntime` and
 `ThirdPartyNotices-onnxruntime.txt`. Every other package uses the system's.
 
+## Qt and ONNX Runtime in the Windows zip
+
+The Windows zip carries Qt (LGPL-3.0, unmodified, linked dynamically and
+replaceable), the same ONNX Runtime from the same NuGet package
+(`onnxruntime.dll`, MIT) and Microsoft's Visual C++ runtime installer. Their
+licences, and where Qt's source code is, are in its `licenses` folder
+(`NOTICE.txt`).
+
 ## Libraries used, not shipped
 
 | | Licence |

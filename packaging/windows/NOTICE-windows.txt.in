@@ -1,0 +1,57 @@
+Licenses in this package
+========================
+
+This folder comes with the Windows zip of TALLY, which carries its own
+copy of Qt and ONNX Runtime. The Linux packages use the system's instead.
+
+
+TALLY
+-----
+
+TALLY @PROJECT_VERSION@. Copyright (c) 2026 re-v0.
+Licensed under the Mozilla Public License 2.0: MPL-2.0.txt.
+Source code: https://github.com/Re-V0/tally
+Third-party notices of TALLY itself (CLIP, WD14): NOTICE.md.
+
+
+Qt
+--
+
+The Qt libraries and plugins in this package are unmodified builds of
+Qt @TALLY_QT_VERSION@ by The Qt Company, used under the GNU Lesser General Public
+License version 3: LGPL-3.0.txt, which builds on the GNU General Public
+License version 3: GPL-3.0.txt.
+
+TALLY links Qt dynamically. You may replace the Qt libraries in this
+package with your own build of Qt @TALLY_QT_VERSION@, modified or not: put your
+libraries in place of the Qt6*.dll files and the plugin folders next to
+tally.exe.
+
+The complete source code of Qt @TALLY_QT_VERSION@:
+https://download.qt.io/archive/qt/@TALLY_QT_MAJOR@.@TALLY_QT_MINOR@/@TALLY_QT_VERSION@/single/
+
+Qt contains third-party components under their own licenses, listed in
+"Third-Party Code Used in Qt" in the Qt documentation:
+https://doc.qt.io/qt-@TALLY_QT_MAJOR@.@TALLY_QT_MINOR@/licenses-used-in-qt.html
+
+Qt is a registered trademark of The Qt Company Ltd. TALLY is an
+independent project, neither affiliated with nor endorsed by The Qt
+Company.
+
+
+ONNX Runtime
+------------
+
+onnxruntime.dll and onnxruntime_providers_shared.dll are Microsoft's
+ONNX Runtime @TALLY_ORT_VERSION@, unmodified, from its NuGet package
+Microsoft.ML.OnnxRuntime, under the MIT License: LICENSE-onnxruntime.txt;
+the components it contains: ThirdPartyNotices-onnxruntime.txt.
+
+
+Microsoft Visual C++ runtime
+----------------------------
+
+vc_redist.x64.exe is Microsoft's installer for the Visual C++ runtime,
+included unmodified as Microsoft permits for programs built with
+Visual Studio. It is covered by Microsoft's own license terms, which
+the installer shows before it installs anything.

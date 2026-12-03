@@ -42,7 +42,7 @@ Optional. SmilingWolf's [wd-vit-tagger-v3](https://huggingface.co/SmilingWolf/wd
 
 ## Packages
 
-Arch, Debian 13, Ubuntu 24.04 and 26.04, Fedora 43 and 44: [Releases](https://github.com/Re-V0/tally/releases).
+Arch, Debian 13, Ubuntu 24.04 and 26.04, Fedora 43 and 44, and Windows (a portable zip): [Releases](https://github.com/Re-V0/tally/releases).
 
 Arch: the packages are signed, so `pacman -U` can also take a release's
 address. Once per computer, trust the key they are signed with
@@ -88,6 +88,8 @@ makepkg -si
 ~/.config/tally/
 ~/.cache/tally/
 ```
+
+On Windows: `%LOCALAPPDATA%\tally\`, `%LOCALAPPDATA%\cache\tally\` and the registry key `HKEY_CURRENT_USER\Software\tally`.
 
 TALLY reads B.LAIR_QT's library. It writes to it only when you tick **Also add them to B.LAIR_QT's library** while moving pictures into its folder, and then as B.LAIR_QT's own import does. Network access is used only to download CLIP and the optional WD14, after asking.
 
