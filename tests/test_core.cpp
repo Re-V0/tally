@@ -24,6 +24,7 @@
 #include <QSqlDatabase>
 #include <QSqlQuery>
 #include <QTemporaryDir>
+#include <QRegularExpression>
 #include <QSettings>
 #include <QStandardPaths>
 #include <QStorageInfo>
@@ -73,7 +74,9 @@ class TestCore : public QObject
 private slots:
     void sidecarPathIsBlairqts()
     {
-        QCOMPARE(Sidecar::pathFor(QStringLiteral("/a/b/kot.jpg")), QStringLiteral("/a/b/.kot.jpg.txt"));
+        // Absolute as QFileInfo makes it: "C:/a/b/..." on Windows.
+        QCOMPARE(Sidecar::pathFor(QStringLiteral("/a/b/kot.jpg")),
+                 QFileInfo(QStringLiteral("/a/b")).absoluteFilePath() + QStringLiteral("/.kot.jpg.txt"));
     }
 
     void sidecarMergeKeepsWhatIsThere()
@@ -174,7 +177,10 @@ private slots:
         QVERIFY2(s.ok, qPrintable(s.error));
         QCOMPARE(s.newPath, r.newPath);
         QCOMPARE(Sidecar::read(r.newPath), (QStringList{"old", "cat", "more"}));
-        QCOMPARE(QDir(library).entryList(QDir::Files).size(), 2);
+        // The pictures, not their tags files: on Windows a file whose name
+        // starts with a dot is listed unless it also has the hidden
+        // attribute, and the test's own "stale" one has not.
+        QCOMPARE(QDir(library).entryList(QDir::Files).filter(QRegularExpression(QStringLiteral("^[^.]"))).size(), 2);
         QCOMPARE(s_trashed, 1);
         QVERIFY(!QFile::exists(again));
 
