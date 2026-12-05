@@ -154,7 +154,9 @@ QVector<QPair<QString, QString>> languages()
             {QStringLiteral("pl"), QStringLiteral("Polski")},
             {QStringLiteral("de"), QStringLiteral("Deutsch")},
             {QStringLiteral("da"), QStringLiteral("Dansk")},
-            {QStringLiteral("ru"), QStringLiteral("Русский")}};
+            {QStringLiteral("ru"), QStringLiteral("Русский")},
+            {QStringLiteral("zh_CN"), QStringLiteral("简体中文")},
+            {QStringLiteral("ja"), QStringLiteral("日本語")}};
 }
 
 QString effectiveLanguage()
@@ -168,6 +170,14 @@ QString effectiveLanguage()
     }
     // The system's first language TALLY speaks; English otherwise.
     for (const QString &ui : QLocale::system().uiLanguages()) {
+        // Chinese: Simplified only (zh-CN, zh-Hans...); Traditional (zh-TW,
+        // zh-Hant...) has no translation and goes on to the next language.
+        const QLocale asked(ui);
+        if (asked.language() == QLocale::Chinese) {
+            if (asked.script() == QLocale::SimplifiedHanScript)
+                return QStringLiteral("zh_CN");
+            continue;
+        }
         const QString code = ui.section(QLatin1Char('-'), 0, 0).section(QLatin1Char('_'), 0, 0).toLower();
         for (const auto &[known, name] : languages()) {
             if (known == code)

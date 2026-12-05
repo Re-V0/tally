@@ -130,5 +130,5 @@ With it on:
   picture (`highres`, `*_commentary`, `*_request`…), as regular expressions.
 
 **Appearance**: the system's theme, B.LAIR_QT's, or one of its twenty; the
-language: the system's, B.LAIR_QT's, or English, Polish, German, Danish or
-Russian (after a restart).
+language: the system's, B.LAIR_QT's, or English, Polish, German, Danish,
+Russian, simplified Chinese or Japanese (after a restart).

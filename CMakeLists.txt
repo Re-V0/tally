@@ -92,7 +92,8 @@ if(TALLY_BUILD_APP)
     target_compile_definitions(tally PRIVATE TALLY_VERSION="${PROJECT_VERSION}")
 
     qt_add_translations(tally TS_FILES translations/tally_pl.ts translations/tally_de.ts
-                        translations/tally_da.ts translations/tally_ru.ts LUPDATE_OPTIONS -no-obsolete
+                        translations/tally_da.ts translations/tally_ru.ts
+                        translations/tally_zh_CN.ts translations/tally_ja.ts LUPDATE_OPTIONS -no-obsolete
                         QM_FILES_OUTPUT_VARIABLE TALLY_QM)
     if(WIN32)
         # A portable folder: tally.exe with everything it reads next to it

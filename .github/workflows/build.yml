@@ -274,6 +274,7 @@ jobs:
           $required = @(
             'tally.exe', 'README.txt', 'vc_redist.x64.exe', 'onnxruntime.dll', 'onnxruntime_providers_shared.dll',
             'translations\tally_pl.qm', 'translations\tally_de.qm', 'translations\tally_da.qm', 'translations\tally_ru.qm',
+            'translations\tally_zh_CN.qm', 'translations\tally_ja.qm',
             'Qt6Core.dll', 'Qt6Gui.dll', 'Qt6Widgets.dll', 'Qt6Network.dll', 'Qt6Sql.dll', 'Qt6Concurrent.dll', 'Qt6Svg.dll',
             'platforms\qwindows.dll', 'sqldrivers\qsqlite.dll', 'tls\qschannelbackend.dll',
             'imageformats\qjpeg.dll', 'imageformats\qgif.dll', 'imageformats\qsvg.dll', 'imageformats\qwebp.dll',

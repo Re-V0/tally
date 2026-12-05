@@ -24,7 +24,7 @@ Tested on my own tagging convention, not on anyone else's. In theory it works se
 - Writes tags files, or moves or copies the pictures with their tags into B.LAIR_QT's folder, and if you like straight into its library.
 - Never overwrites tags, never deletes a picture outright.
 - Keyboard first: Ctrl+Enter accepts and moves on.
-- B.LAIR_QT's themes. EN, PL, DE, DA, RU.
+- B.LAIR_QT's themes. EN, PL, DE, DA, RU, simplified Chinese, Japanese.
 
 ## Implementation
 
