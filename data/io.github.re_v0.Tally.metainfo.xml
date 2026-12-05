@@ -41,6 +41,11 @@
     <control>keyboard</control>
   </supports>
   <releases>
+    <release version="0.4.1" date="2026-12-05">
+      <description>
+        <p>Simplified Chinese and Japanese.</p>
+      </description>
+    </release>
     <release version="0.4.0" date="2026-12-03">
       <description>
         <p>TALLY for Windows: a portable zip with its own Qt and ONNX
